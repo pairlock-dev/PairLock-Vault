@@ -103,3 +103,9 @@ h1 .accent, h2 .accent { font-style: italic; font-weight: 500; }
 .hero h1, h1 { font-weight: 500; }
 h3, .tile h3, .pillar h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.012em; }
 .eyebrow-pill, .tag, .badge { border-radius: 2px !important; }
+
+/* hero dateline: a printed rule with facts, in place of a badge */
+.dateline { display: flex; align-items: center; gap: 14px; margin: 0 0 26px; font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.dateline::before { content: ""; width: 36px; height: 1.5px; background: var(--text); }
+.dateline a { color: var(--accent); text-transform: none; letter-spacing: 0; border-bottom: 1px solid currentColor; }
+.dateline span + a::before { content: "·"; color: var(--dim); margin-right: 14px; }

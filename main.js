@@ -43,6 +43,10 @@
   if (!C.x) $$('[data-cfg-href="x"]').forEach((b) => b.remove());
   $("#chain-target").textContent = C.deployed ? C.chainName : `${C.chainName} (not deployed yet)`;
   $("#vault-link").href = C.deployed ? C.explorer + C.vault : C.github + "/blob/main/contracts/src/Vault.sol";
+  // Hero dateline: plain facts, not a slogan.
+  $("#dl-net").textContent = C.deployed ? C.chainName : `${C.chainName}, not deployed yet`;
+  if (C.deployed) { $("#dl-addr").textContent = short(C.vault); $("#dl-addr").href = C.explorer + C.vault; }
+  else $("#dl-addr").remove();
   $("#announce-net").textContent = C.deployed ? `Live on ${C.chainName}` : `Not deployed on ${C.chainName} yet`;
   $("#announce-link").href = C.github + "/blob/main/contracts/src/Vault.sol";
 

@@ -13,10 +13,10 @@ window.SITE = {
 
   // Marketing target network (landing page). `deployed` must stay false until the vault is really live
   // there: while false, the site says "not deployed yet" instead of claiming a live contract.
-  chainName: "Robinhood Chain",
-  chainId: 4663,
-  deployed: false,
-  explorer: "https://robinhoodchain.blockscout.com/address/",
+  chainName: "Robinhood Chain Testnet",
+  chainId: 46630,
+  deployed: true,                // live on the testnet only; mainnet follows an audit
+  explorer: "https://explorer.testnet.chain.robinhood.com/address/",
 
   // What exists on GitHub Releases. Download buttons only link when the matching flag is true.
   //   cli:     set true after the first `v*` tag ran .github/workflows/release.yml
@@ -26,15 +26,18 @@ window.SITE = {
   // Audit status shown in the footer and FAQ. Keep it truthful.
   audit: "Not audited yet",
 
-  // The vault the dashboard (app/) talks to. These defaults point at a local anvil chain, where the first
-  // contract deployed by anvil's account 0 lands at this address (README, "Run locally").
-  vault: "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  // The vault the dashboard (app/) talks to. Deployed from deploy/ on 2026-12-08; its runtime code matches
+  // the forge build byte for byte. For local development point this at anvil (README, "Run locally"):
+  //   vault "0x5FbDB2315678afecb367f032d93F642f64180aa3", chainId 31337, rpc "http://127.0.0.1:8545".
+  vault: "0x046A31c6cC26c1207aC240f662029504d9f46ace",
   network: {
-    name: "Local anvil",
-    chainId: 31337,
-    rpc: "http://127.0.0.1:8545",
-    explorer: "",                // e.g. "https://robinhoodchain.blockscout.com"
-    deployBlock: 0,              // block the vault was deployed in (log scanning starts here)
+    name: "Robinhood Chain Testnet",
+    chainId: 46630,
+    // The site's own relay to https://rpc.testnet.chain.robinhood.com/rpc: that domain is blocked by some
+    // ISPs, and wallets need a reachable RPC too.
+    rpc: "https://pairlockvault.com/rpc/testnet",
+    explorer: "https://explorer.testnet.chain.robinhood.com",
+    deployBlock: 162586335,      // block the vault was deployed in (log scanning starts here)
   },
 
   // Optional token. While `token` is empty the contract-address pill and every buy button are hidden.

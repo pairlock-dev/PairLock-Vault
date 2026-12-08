@@ -1,7 +1,7 @@
 // Drives the real dashboard (app/) in headless Chrome against a fresh local anvil with the vault deployed.
 // A stub EIP-1193 provider forwards wallet calls to anvil's unlocked test account 1.
 // Needs: anvil, forge, cast on PATH; Chrome (CHROME env, or the default install path); the CLI built;
-// Node 22+ (global WebSocket). Port 8545 must be free: the app's config.js points at 127.0.0.1:8545.
+// Node 22+ (global WebSocket). Port 8545 must be free: the test serves config.js pointed at 127.0.0.1:8545.
 // Usage: node scripts/web-e2e.mjs
 import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "node:http";
@@ -51,7 +51,7 @@ if (await rpc("eth_chainId").catch(() => null)) { console.log("FAIL port 8545 is
 procs.push(spawn("anvil", ["--port", "8545", "--silent"], { stdio: "ignore" }));
 for (let i = 0; i < 50 && !(await rpc("eth_chainId").catch(() => null)); i++) await sleep(200);
 const dep = execFileSync("forge", ["script", "script/Deploy.s.sol", "--rpc-url", RPC, "--broadcast", "--private-key", DEPLOYER_KEY], { cwd: join(root, "contracts"), stdio: "pipe" }).toString();
-ok(dep.includes(VAULT), "vault deployed at the address in config.js");
+ok(dep.includes(VAULT), "vault deployed at the address the test serves in config.js");
 
 // ---- static server for the site (same files GitHub Pages would serve)
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png" };
@@ -59,7 +59,12 @@ server = createServer(async (req, res) => {
   let p = normalize(join(root, decodeURIComponent(new URL(req.url, "http://x").pathname)));
   if (!p.startsWith(root + sep) && p !== root) { res.writeHead(403).end(); return; }
   if (p.endsWith(sep) || !extname(p)) p = join(p, "index.html");
-  try { const b = await readFile(p); res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream" }).end(b); }
+  try {
+    let b = await readFile(p);
+    // The published config targets a public network; the test runs the app against this local anvil.
+    if (p === join(root, "config.js")) b = Buffer.from(b.toString() + `\nObject.assign(window.SITE, { vault: "${VAULT}", network: { name: "Local anvil", chainId: 31337, rpc: "${RPC}", explorer: "", deployBlock: 0 } });\n`);
+    res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream" }).end(b);
+  }
   catch { res.writeHead(404).end(); }
 });
 await new Promise((r) => server.listen(Number(process.env.WEB_PORT || 0), "127.0.0.1", r));

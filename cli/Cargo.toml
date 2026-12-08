@@ -1,6 +1,6 @@
 [package]
 name = "pairlock"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Offline CLI for the two-factor vault: makes records and calldata, reads status. Never signs, never sends."
 license = "MIT"

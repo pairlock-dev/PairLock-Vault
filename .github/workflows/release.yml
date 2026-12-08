@@ -26,7 +26,7 @@ jobs:
           - { os: macos-latest, target: aarch64-apple-darwin, name: pairlock-macos-arm64, bin: pairlock }
           - { os: macos-latest, target: x86_64-apple-darwin, name: pairlock-macos-x86_64, bin: pairlock }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -67,7 +67,7 @@ jobs:
           - { os: macos-latest, name: macos-intel, target: x86_64-apple-darwin, bundles: dmg }
           - { os: ubuntu-22.04, name: linux-x86_64, target: x86_64-unknown-linux-gnu, bundles: "appimage,deb" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: System libraries
         if: runner.os == 'Linux'
         run: |
@@ -76,7 +76,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm

@@ -41,7 +41,8 @@ window.SITE = {
     { key: "polygon", name: "Polygon", chainId: 137,
       rpc: "https://polygon-bor-rpc.publicnode.com", explorer: "https://polygonscan.com", vault: "", deployBlock: 0, symbol: "POL" },
     { key: "bnb", name: "BNB Chain", chainId: 56,
-      rpc: "https://bsc-rpc.publicnode.com", explorer: "https://bscscan.com", vault: "", deployBlock: 0, symbol: "BNB" },
+      rpc: "https://bsc-rpc.publicnode.com", explorer: "https://bscscan.com",
+      vault: "0xC986EF25fD5aadB27ff554Ea92c1706429DB3912", deployBlock: 138172316, symbol: "BNB" },
   ],
 
   // Optional token. While `token` is empty the contract-address pill and every buy button are hidden.

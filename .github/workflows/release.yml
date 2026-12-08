@@ -1,0 +1,75 @@
+name: Release
+
+# Push a tag like v0.1.0 to build the CLI for every platform, attach checksums and build
+# provenance, and publish a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, name: pairlock-linux-x86_64, bin: pairlock }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: pairlock-windows-x86_64.exe, bin: pairlock.exe }
+          - { os: macos-latest, target: aarch64-apple-darwin, name: pairlock-macos-arm64, bin: pairlock }
+          - { os: macos-latest, target: x86_64-apple-darwin, name: pairlock-macos-x86_64, bin: pairlock }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Test
+        if: matrix.target != 'x86_64-apple-darwin'
+        working-directory: cli
+        run: cargo test --locked --release
+      - name: Build
+        working-directory: cli
+        run: cargo build --locked --release --target ${{ matrix.target }}
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp "cli/target/${{ matrix.target }}/release/${{ matrix.bin }}" "dist/${{ matrix.name }}"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/${{ matrix.name }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum pairlock-* > SHA256SUMS && cat SHA256SUMS
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --repo "$GITHUB_REPOSITORY"
+          --title "$GITHUB_REF_NAME"
+          --notes "CLI binaries built by GitHub Actions from this tag. Check them with: sha256sum -c SHA256SUMS --ignore-missing, and gh attestation verify <file> --repo $GITHUB_REPOSITORY"

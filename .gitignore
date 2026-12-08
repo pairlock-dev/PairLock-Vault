@@ -1,0 +1,11 @@
+cli/target/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.pairlock/
+*.env
+.env
+node_modules/
+*.json.tmp
+.DS_Store
+Thumbs.db

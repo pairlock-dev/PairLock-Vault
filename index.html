@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PairLock Vault: a wallet key alone opens nothing</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta name="description" content="An ETH vault where every withdrawal needs your wallet key and a one-time secret from a record file on your own disk. One transaction per withdrawal, recipient fixed in advance." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme-init.js"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <a class="skip" href="#top">Skip to content</a>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="#top" class="logo" aria-label="PairLock Vault, home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo-mark"/></svg>
+      <span data-brand></span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#flow">How it works</a>
+      <a href="#pillars">Product</a>
+      <a href="#commands">CLI</a>
+      <a href="#guide">Guide</a>
+      <a href="#download">Download</a>
+      <a href="#faq">FAQ</a>
+      <a data-cfg-href="github" target="_blank" rel="noopener">Docs</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn icon-btn" data-cfg-href="x" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></a>
+      <a class="btn icon-btn" data-cfg-href="github" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a>
+      <button class="btn icon-btn theme-toggle" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <a class="btn primary buy" data-cfg-href="buyUrl" data-cfg-text="buyLabel" target="_blank" rel="noopener"></a>
+      <a class="btn primary nav-app" href="app/">Open app</a>
+      <button class="btn icon-btn burger" aria-label="Menu" aria-controls="mobile-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span>Two-factor ETH vault</p>
+        <h1 class="reveal">A wallet key alone<br />opens <em class="accent">nothing</em>.</h1>
+        <p class="lead reveal"><span data-brand></span> holds ETH behind two factors: your wallet key and a one-time secret from a record file on your own disk. Each withdrawal is a single transaction, paid to a recipient you fixed when you deposited.</p>
+        <div class="hero-cta reveal">
+          <a class="btn primary lg" href="app/">Open the app <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn lg" data-cfg-href="github" target="_blank" rel="noopener">Read the contract</a>
+        </div>
+        <ul class="chains reveal">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><span id="chain-target"></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-doc"/></svg>Any EVM chain (Cancun)</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-screen"/></svg>Local anvil</li>
+        </ul>
+      </div>
+
+      <div class="hero-side reveal">
+        <div class="cmd-card">
+          <div class="cmd-head"><span class="mono">status check</span><span class="chip">read-only</span></div>
+          <label for="cmd-addr" class="cmd-label">Check a wallet before you sign</label>
+          <input id="cmd-addr" class="mono" placeholder="Paste a wallet address (0x…)" autocomplete="off" spellcheck="false" />
+          <pre class="cmd-out" id="cmd-out" aria-live="polite"></pre>
+          <div class="cmd-bar">
+            <span class="cmd-err" id="cmd-err" role="status"></span>
+            <div class="grow"></div>
+            <button class="btn sm" id="cmd-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
+            <a class="btn sm primary" id="cmd-go" href="app/">Open in app <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="cmd-foot">Built in your browser. Nothing leaves this page; run it on your own machine.</div>
+        </div>
+        <div class="ca" id="ca-wrap">
+          <span class="ca-k">CA</span><code id="ca-val" data-cfg-text="token"></code>
+          <button id="ca-copy">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FACTS ============ -->
+    <section class="facts" aria-label="At a glance">
+      <div class="fact reveal"><b>1</b><span>transaction per withdrawal</span></div>
+      <div class="fact reveal"><b>64</b><span>withdrawals per record backup</span></div>
+      <div class="fact reveal"><b>0</b><span>servers, admins or resets</span></div>
+      <div class="fact reveal"><b>Fixed</b><span>recipient, chosen at deposit</span></div>
+    </section>
+
+    <!-- ============ FLOW ============ -->
+    <section class="section" id="flow">
+      <header class="sec-head">
+        <div><p class="eyebrow mono reveal">01 · How it works</p>
+          <h2 class="reveal">One record. <em class="accent">One transaction</em> per withdrawal.</h2></div>
+        <p class="sub reveal">Deposit once with a commitment, keep the record file, and withdraw whenever you like. Only the amount is chosen at withdrawal time.</p>
+      </header>
+      <div class="flow reveal">
+        <ol class="flow-left">
+          <li><button class="prompt" data-step="0"><span class="mono">1</span>Deposit 1 ETH and save the record</button></li>
+          <li><button class="prompt" data-step="1"><span class="mono">2</span>Check the account before signing</button></li>
+          <li><button class="prompt" data-step="2"><span class="mono">3</span>Withdraw 0.5 ETH in one transaction</button></li>
+        </ol>
+        <div class="flow-core" aria-hidden="true">
+          <div class="orb">
+            <div class="orb-in">
+              <svg viewBox="0 0 24 24"><use href="#i-files"/></svg>
+              <span class="orb-label mono" id="orb-label">record saved</span>
+            </div>
+          </div>
+        </div>
+        <div class="flow-right" aria-live="polite">
+          <div class="fcard ghost" id="fc-top"></div>
+          <div class="fcard main" id="fc-main"></div>
+          <div class="fcard ghost" id="fc-bot"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PILLARS ============ -->
+    <section class="section" id="pillars">
+      <header class="sec-head">
+        <div><p class="eyebrow mono reveal">02 · Product</p>
+          <h2 class="reveal">Four properties, <em class="accent">on chain</em>.</h2></div>
+        <p class="sub reveal">The contract enforces every rule, and every rule has unit, fuzz or invariant tests behind it.</p>
+      </header>
+      <div class="bento">
+        <article class="tile tile-hero reveal">
+          <div class="tile-text">
+            <div class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg></div>
+            <h3>One secret, one use</h3>
+            <p>Each commitment fixes the recipient and the next commitment before its salt is ever revealed. A stolen key plus a seen salt can only pay your own recipient and move you to your own next link.</p>
+          </div>
+          <div class="art art-chain" aria-hidden="true">
+            <div class="chain-row">
+              <div class="link"><b class="mono">c<sub>0</sub></b><span>stored at deposit</span></div>
+              <div class="hop"><i></i><span class="mono">withdraw(salt<sub>0</sub>)</span></div>
+              <div class="link now"><b class="mono">c<sub>1</sub></b><span>current</span></div>
+              <div class="hop"><i></i><span class="mono">withdraw(salt<sub>1</sub>)</span></div>
+              <div class="link"><b class="mono">c<sub>2</sub></b><span>next</span></div>
+              <div class="hop end"><i></i><span class="mono">… c<sub>63</sub> closes</span></div>
+            </div>
+            <ul class="chain-notes">
+              <li><span class="k">fixed in advance</span>recipient · next commitment</li>
+              <li><span class="k">chosen at withdrawal</span>amount, or close</li>
+              <li><span class="k">salt replayed</span>pays your recipient only</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="tile reveal">
+          <div class="art art-local">
+            <div class="pill-prompt">Deposit 1 ETH · recipient <span class="accent-text">0x…B0b0</span></div>
+            <pre class="json mono" id="typed-json"></pre>
+            <div class="json-foot"><span class="chip mono">›_</span><span class="chip mono" data-cfg-text="folder" data-suffix="/records"></span></div>
+          </div>
+          <div class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-disk"/></svg></div>
+          <h3>Stays on your disk</h3>
+          <p>The seed comes from your OS random generator and lives in a local folder, password-encrypted if you want. One file covers many withdrawals.</p>
+        </article>
+
+        <article class="tile reveal">
+          <div class="art art-signer" aria-hidden="true">
+            <div class="signers">
+              <span class="calldata mono">0x8f3a…c41d</span>
+              <span class="sig-arrow"></span>
+              <div class="sig-list">
+                <span><svg viewBox="0 0 24 24"><use href="#i-term"/></svg>cast</span>
+                <span><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg>viem</span>
+                <span><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg>ethers</span>
+                <span><svg viewBox="0 0 24 24"><use href="#i-chip"/></svg>hardware wallet</span>
+              </div>
+            </div>
+          </div>
+          <div class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"/></svg></div>
+          <h3>Bring your own signer</h3>
+          <p>The CLI only prints calldata. Sign it with cast, viem, ethers or a hardware wallet.</p>
+        </article>
+
+        <article class="tile reveal">
+          <div class="art art-status">
+            <div class="canvas-bar">
+              <button class="mini" data-z="in" aria-label="Zoom in">+</button><button class="mini" data-z="out" aria-label="Zoom out">−</button>
+              <button class="mini" data-z="fit" aria-label="Fit">⤢</button><button class="mini" data-z="home" aria-label="Reset zoom">⌂</button>
+              <button class="run" id="run-status">Run status</button>
+            </div>
+            <div class="status-stage"><div class="status-card" id="status-card">
+              <span class="check" id="status-check" aria-hidden="true">✓</span>
+              <div><b>Status</b><code id="status-line" aria-live="polite">ready_to_withdraw: yes</code></div>
+            </div></div>
+            <p class="rpc mono">eth_chainId · eth_getCode · eth_call. No keys, no password.</p>
+          </div>
+          <div class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></div>
+          <h3>Read-only status</h3>
+          <p>See the commitment, nonce, balance and claimable before you pay gas.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ COMMANDS ============ -->
+    <section class="section" id="commands">
+      <header class="sec-head">
+        <div><p class="eyebrow mono reveal">03 · CLI</p>
+          <h2 class="reveal">It prints calldata. <em class="accent">You sign.</em></h2></div>
+        <p class="sub reveal">One binary turns a record into exact calldata. It never signs and never broadcasts; RPC is used for read-only checks only.</p>
+      </header>
+      <div class="cmds">
+        <article class="cmd reveal"><h4 class="mono">init</h4>
+          <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> init</pre>
+          <p>Creates the local records folder. Back it up offline from now on.</p></article>
+        <article class="cmd reveal"><h4 class="mono">commit</h4>
+          <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> commit --vault 0xVAULT --depositor 0xYOU --rpc $RPC_URL</pre>
+          <p>Draws a seed, saves an encrypted record for 64 withdrawals and prints the first commitment.</p></article>
+        <article class="cmd reveal"><h4 class="mono">encode-withdraw</h4>
+          <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> encode-withdraw --record r.json --amount 0.5ether</pre>
+          <p>One calldata for one withdrawal. Use <code>--close</code> to pay out the whole balance.</p></article>
+        <article class="cmd reveal"><h4 class="mono">top-up</h4>
+          <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> top-up --record r.json --rpc $RPC_URL</pre>
+          <p>Adds ETH to an open account against the commitment you expect. Same record, no new backup.</p></article>
+        <article class="cmd reveal"><h4 class="mono">status</h4>
+          <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> status --record r.json --rpc $RPC_URL</pre>
+          <p>Balance, nonce, commitment and claimable. Catches a stale record before it wastes gas.</p></article>
+      </div>
+    </section>
+
+    <!-- ============ GUIDE ============ -->
+    <section class="section" id="guide">
+      <header class="sec-head">
+        <div><p class="eyebrow mono reveal">04 · Guide</p>
+          <h2 class="reveal">Two ways in, <em class="accent">one record format</em>.</h2></div>
+        <p class="sub reveal">A record made in the browser opens in the CLI, and the other way round.</p>
+      </header>
+      <div class="tabs reveal" role="tablist" aria-label="Guide">
+        <button role="tab" class="tab on" data-tab="web">In the browser</button>
+        <button role="tab" class="tab" data-tab="cli">With the CLI</button>
+      </div>
+      <div class="guide reveal">
+        <ol class="steps" id="g-steps"></ol>
+        <div class="screen">
+          <div class="screen-bar"><i></i><i></i><i></i><span class="mono" id="g-url"></span></div>
+          <div class="screen-body" id="g-screen" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="cli-dl" id="cli-dl" hidden>
+        <p class="muted small" id="cli-note">Or build it yourself from source: <code>cargo build --release</code> in <code>cli/</code>.</p>
+        <div class="chips-row">
+          <a class="btn primary" href="app/">Web dashboard</a>
+          <a class="btn" data-kind="cli" data-rel="pairlock-windows-x86_64.exe">Windows x64</a>
+          <a class="btn" data-kind="cli" data-rel="pairlock-macos-arm64">macOS Apple silicon</a>
+          <a class="btn" data-kind="cli" data-rel="pairlock-macos-x86_64">macOS Intel</a>
+          <a class="btn" data-kind="cli" data-rel="pairlock-linux-x86_64">Linux x64</a>
+          <a class="u small" data-kind="cli" data-rel="">All files and SHA256SUMS</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DOWNLOAD ============ -->
+    <section class="section" id="download">
+      <header class="sec-head">
+        <div><p class="eyebrow mono reveal">05 · Download</p>
+          <h2 class="reveal" id="dl-title">Get the <em class="accent">desktop app</em>.</h2></div>
+        <p class="sub reveal" id="dl-sub">The same dashboard as the web app, in its own window. Records stay on your computer and you sign with your phone wallet over WalletConnect.</p>
+      </header>
+      <div class="os-grid">
+        <article class="os reveal" data-os="win">
+          <div class="os-head"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-win"/></svg></span><span class="yours">Your system</span></div>
+          <h3>Windows</h3><p class="req">Windows 10 or 11, 64-bit</p>
+          <a class="btn primary full" data-kind="desktop" data-rel="PairLock-Vault-windows-x64-setup.exe">Download installer (.exe)</a>
+          <a class="alt" data-kind="desktop" data-rel="PairLock-Vault-windows-x64.msi">or .msi package</a>
+          <p class="note">Installs for your user only. No admin rights needed.</p>
+        </article>
+        <article class="os reveal" data-os="mac">
+          <div class="os-head"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg></span><span class="yours">Your system</span></div>
+          <h3>macOS</h3><p class="req">macOS 11 or later</p>
+          <a class="btn primary full" data-kind="desktop" data-rel="PairLock-Vault-macos-apple-silicon.dmg">Apple silicon</a>
+          <a class="btn full" data-kind="desktop" data-rel="PairLock-Vault-macos-intel.dmg">Intel Mac</a>
+          <p class="note">Pick Apple silicon for any M-series Mac (Apple menu → About This Mac).</p>
+        </article>
+        <article class="os reveal" data-os="linux">
+          <div class="os-head"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg></span><span class="yours">Your system</span></div>
+          <h3>Linux</h3><p class="req">64-bit, WebKitGTK 4.1</p>
+          <a class="btn primary full" data-kind="desktop" data-rel="PairLock-Vault-linux-x86_64.AppImage">AppImage</a>
+          <a class="btn full" data-kind="desktop" data-rel="PairLock-Vault-linux-amd64.deb">Debian / Ubuntu (.deb)</a>
+          <p class="note">AppImage runs on most distributions, Fedora and Arch included.</p>
+        </article>
+      </div>
+
+      <div id="inst-wrap">
+        <div class="inst-head">
+          <h3 class="inst-title reveal">Installing</h3>
+          <span class="inst-pending reveal" id="inst-note" hidden>Available with the first release</span>
+        </div>
+        <p class="sub small reveal">The builds are not signed with a paid Apple or Microsoft certificate yet, so each system asks once. After that they open normally.</p>
+        <div class="inst-grid">
+          <article class="inst reveal">
+            <div class="inst-art" aria-hidden="true"><div class="win-mock light-mock">
+              <div class="tl"><i></i><i></i><i></i><span data-brand></span></div>
+              <div class="drag"><div class="app-ico"><svg viewBox="0 0 32 32"><use href="#logo-mark"/></svg><small data-brand></small></div>
+                <span class="arr">→</span><div class="folder"><span></span><small>Applications</small></div></div>
+            </div></div>
+            <div class="inst-body">
+              <h4><span class="os-ico sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg></span>macOS</h4><p class="muted">macOS asks once, then it opens normally.</p>
+              <ol><li>Open the .dmg, drag <b data-brand></b> into <b>Applications</b>, then open it</li>
+                  <li>macOS cannot verify the developer yet: click <b>Done</b></li>
+                  <li>System Settings → Privacy &amp; Security → <b>Open Anyway</b></li></ol>
+            </div>
+          </article>
+          <article class="inst reveal">
+            <div class="inst-art" aria-hidden="true"><div class="win-mock light-mock list">
+              <div class="list-h">Downloads</div>
+              <div class="row sel"><i></i><span class="fn" data-file="windows-x64-setup.exe"></span><small>1.5 MB</small></div>
+              <div class="row"><i></i><span class="fn" data-file="windows-x64.msi"></span><small>2.1 MB</small></div>
+              <div class="row"><i></i><span>SHA256SUMS</span><small>1 KB</small></div>
+            </div></div>
+            <div class="inst-body">
+              <h4><span class="os-ico sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-win"/></svg></span>Windows</h4><p class="muted">SmartScreen asks once, then it installs.</p>
+              <ol><li>Open the setup <b>.exe</b> you downloaded</li>
+                  <li>On the SmartScreen screen, click <b>More info</b></li>
+                  <li>Check the file name, then click <b>Run anyway</b></li></ol>
+            </div>
+          </article>
+          <article class="inst reveal">
+            <div class="inst-art" aria-hidden="true"><div class="win-mock term">
+              <div class="tl"><i></i><i></i><i></i>Terminal</div>
+              <pre class="mono" id="linux-term"></pre>
+            </div></div>
+            <div class="inst-body">
+              <h4><span class="os-ico sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg></span>Linux</h4><p class="muted">No warning. Pick the package for your system.</p>
+              <ol><li>AppImage: <code>chmod +x</code>, then run it</li>
+                  <li>Ubuntu, Debian: <code>sudo apt install ./….deb</code></li>
+                  <li>Fedora, Arch and others: use the <b>AppImage</b></li></ol>
+            </div>
+          </article>
+        </div>
+        <p class="verify reveal">Every file is built by GitHub Actions from the public source and can be checked: <code>sha256sum -c SHA256SUMS</code> and <code>gh attestation verify &lt;file&gt;</code>. <a class="u" data-kind="desktop" data-rel="">All files and checksums</a></p>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section faq" id="faq">
+      <header class="faq-head">
+        <p class="eyebrow mono reveal">06 · FAQ</p>
+        <h2 class="reveal">Before you <em class="accent">deposit</em>.</h2>
+        <p class="sub reveal">Short answers here. The README has the long ones.</p>
+      </header>
+      <div class="faq-list reveal" id="faq-list"></div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="cta-wrap">
+      <div class="cta reveal">
+        <div>
+          <h2>Start with a small amount.</h2>
+          <p class="lead">Read the contract, then try it in the app or the CLI. Keep the record file somewhere safe.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn primary lg buy" data-cfg-href="buyUrl" data-cfg-text="buyLabel" target="_blank" rel="noopener"></a>
+          <a class="btn primary lg" href="app/">Open app</a>
+          <a class="btn lg" data-cfg-href="github" target="_blank" rel="noopener">View source</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-brand">
+      <a href="#top" class="logo"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo-mark"/></svg><span data-brand></span></a>
+      <p class="muted small">Your key and your record. Nothing in between.</p>
+    </div>
+    <div class="cols">
+      <div><h5>Product</h5><a href="app/">App</a><a href="#flow">How it works</a><a href="#pillars">Product</a><a href="#commands">CLI</a><a href="#guide">Guide</a><a href="#download">Download</a></div>
+      <div><h5>Resources</h5><a data-cfg-href="github">README</a><a data-cfg-href="github">Tests</a><a id="vault-link" target="_blank" rel="noopener">Vault contract</a><a href="#faq">FAQ</a></div>
+      <div><h5>Connect</h5><a data-cfg-href="github">GitHub</a><a data-cfg-href="github">Issues</a></div>
+    </div>
+    <div class="legal">MIT License · <span data-cfg-text="audit"></span><br />© <span data-cfg-text="year"></span> <span data-brand></span> contributors</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Menu"></nav>
+
+  <!-- ============ ICON SPRITE ============ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo-mark" viewBox="0 0 32 32"><circle cx="12" cy="16" r="8.5" fill="none" style="stroke:var(--accent)" stroke-width="3"/><circle cx="20" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></symbol>
+    <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="9" height="8" rx="4"/><rect x="13" y="8" width="9" height="8" rx="4"/></g></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></g></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M7 9l2 2-2 2"/></g></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10M10 8h7M10 12h7M10 16h4"/></g></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20l4-1 11-11-3-3L5 16l-1 4Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 7l5 5-5 5M12 17h7"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></g></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></g></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5 10.5 4.4v7.1H3V5.5Zm8.5-1.2L21 3v8.5h-9.5V4.3ZM3 12.5h7.5v7.1L3 18.5v-6Zm8.5 0H21V21l-9.5-1.3v-7.2Z"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.3-.9-1.7 0-3.2 1-4.1 2.5-1.8 3.1-.5 7.6 1.2 10.1.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.5.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-.9-2.4-3.7ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z"/></symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c-2.2 0-3.5 1.8-3.5 4.3 0 1.3-.4 2.2-1.2 3.3C6 11.4 5 13.2 5 15.4c0 .6.1 1.1.3 1.6-.7.4-1.3 1-1.3 1.8 0 1.2 1.6 1.6 3 2.1 1 .4 1.8 1.1 2.8 1.1.8 0 1.4-.4 1.8-.9h.8c.4.5 1 .9 1.8.9 1 0 1.8-.7 2.8-1.1 1.4-.5 3-.9 3-2.1 0-.8-.6-1.4-1.3-1.8.2-.5.3-1 .3-1.6 0-2.2-1-4-2.3-5.8-.8-1.1-1.2-2-1.2-3.3C15.5 3.8 14.2 2 12 2Zm-1.5 4a.8 1 0 1 1 0 2 .8 1 0 0 1 0-2Zm3 0a.8 1 0 1 1 0 2 .8 1 0 0 1 0-2ZM12 8.6c.9 0 1.8.4 1.8.8s-.9 1-1.8 1-1.8-.6-1.8-1 .9-.8 1.8-.8Z"/></symbol>
+  </svg>
+
+  <script src="main.js"></script>
+</body>
+</html>

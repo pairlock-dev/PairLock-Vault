@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <title>PairLock Vault app: dashboard, deposit and withdraw</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="app.css" />
+  <script src="../theme-init.js"></script>
+  <script src="../config.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a href="../" class="brand" aria-label="Home"><svg viewBox="0 0 32 32"><use href="#logo-mark"/></svg></a>
+    <nav class="seg" id="views">
+      <button class="on" data-view="overview">Overview</button>
+      <button data-view="accounts">Accounts</button>
+      <button data-view="activity">Activity</button>
+      <a href="../#flow">How it works</a>
+      <a data-cfg-href="github" target="_blank" rel="noopener">Docs</a>
+    </nav>
+    <div class="top-r">
+      <span class="net-badge" id="net-badge"><i></i><span id="net-name"></span> · block <b id="blk">…</b></span>
+      <a class="btn icon-btn" id="x-link" data-cfg-href="x" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></a>
+      <a class="btn icon-btn" data-cfg-href="github" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><use href="#i-gh"/></svg></a>
+      <button class="btn icon-btn theme-toggle" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg></button>
+      <button class="btn light" id="connect">Connect wallet</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <aside class="col left">
+      <h1><span data-cfg-text="short"></span> <span class="thin" id="scope-title">Vault</span></h1>
+      <div class="seg small" id="scope">
+        <button class="on" data-scope="vault">Vault</button>
+        <button data-scope="mine">My account</button>
+      </div>
+      <div class="card tvl">
+        <div class="tvl-top"><span class="muted" id="tvl-state">Live</span></div>
+        <div class="big mono" id="tvl">0</div>
+        <div class="muted small" id="tvl-label">ETH locked in the vault</div>
+        <div class="bar"><span id="tvl-bar"></span></div>
+      </div>
+      <div class="card glass">
+        <h3>Recent changes</h3>
+        <ul class="recent" id="recent"></ul>
+      </div>
+      <div class="card glass">
+        <h3>Value over time</h3>
+        <svg class="spark" id="spark" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="meta">
+        Contract <code id="vault-short"></code><br />
+        <span data-cfg-text="chainName"></span> · live since block <span id="since"></span><br />
+        <span class="muted" data-cfg-text="audit"></span>
+      </div>
+    </aside>
+
+    <!-- CENTER -->
+    <main class="col center">
+      <label class="search">
+        <svg viewBox="0 0 24 24"><use href="#i-search"/></svg>
+        <input id="lookup" class="mono" placeholder="Look up an address (0x…)" spellcheck="false" autocomplete="off" />
+      </label>
+      <div class="stats">
+        <div class="card stat"><h4>Withdrawals<br />completed</h4><div class="row"><b class="mono" id="st-w">0</b><small class="muted" id="st-w2">0 closed</small></div></div>
+        <div class="card stat"><h4>Active<br />accounts</h4><div class="row"><b class="mono" id="st-a">0</b><small class="muted"><span>Deposits</span><br /><b id="st-d">0</b></small></div></div>
+      </div>
+      <section class="card list">
+        <div class="list-head">
+          <div class="tabs2" id="ltabs"><button class="on" data-l="accounts">Accounts</button><button data-l="events">Events</button></div>
+          <label class="chk"><input type="checkbox" id="only-mine" /> Only mine</label>
+          <button class="btn icon-btn" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg></button>
+        </div>
+        <div class="filters" id="filters">
+          <button class="on" data-f="all">All</button><button data-f="active">Active</button><button data-f="closed">Closed</button>
+        </div>
+        <div class="rows" id="rows"></div>
+      </section>
+    </main>
+
+    <!-- RIGHT -->
+    <aside class="col right card hero-card">
+      <span class="pill">Account</span>
+      <p class="mono muted small" id="acc-addr">Connect a wallet or look up an address.</p>
+      <div class="acc-bal"><b class="mono" id="acc-bal">—</b><div class="nonce"><small class="muted">Nonce</small><b class="mono" id="acc-nonce">—</b></div></div>
+      <div class="muted small">ETH in the vault</div>
+      <div class="bar thin"><span id="acc-bar"></span></div>
+      <div class="tabs2 under" id="rtabs"><button class="on" data-r="timeline">Timeline</button><button data-r="details">Details</button><button data-r="record">Record</button></div>
+      <div class="rbody" id="rbody"></div>
+      <div class="actions">
+        <button class="btn light" data-open="deposit">Deposit</button>
+        <button class="btn" data-open="withdraw">Withdraw</button>
+        <button class="btn" data-open="topup">Top up</button>
+        <button class="btn" data-open="check">Check record</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODALS -->
+  <dialog id="m-deposit" class="modal">
+    <form method="dialog" class="mhead"><h3>Deposit</h3><button aria-label="Close">✕</button></form>
+    <div class="mbody">
+      <label class="f">Deposit, ETH<input id="d-amt" autofocus inputmode="decimal" value="0.01" /></label>
+      <label class="f">Recipient of every withdrawal<input id="d-rcp" class="mono" placeholder="0x…" spellcheck="false" /></label>
+      <label class="f">Withdrawals this record allows<input id="d-len" inputmode="numeric" value="64" /></label>
+      <label class="f">Record password<input id="d-pw" type="password" autocomplete="new-password" /></label>
+      <label class="f">Repeat password<input id="d-pw2" type="password" autocomplete="new-password" /></label>
+      <p class="hint">A secret seed is generated in this tab and encrypted with your password (argon2id). One record covers every withdrawal; each one can only pay the recipient above. The record downloads <b>before</b> the deposit is sent. Lose it and the deposit cannot be withdrawn: back it up.</p>
+      <p class="progress" id="d-prog"></p>
+      <p class="err" id="d-err"></p>
+      <button class="btn light wide" id="d-go">Create record, then deposit</button>
+    </div>
+  </dialog>
+
+  <dialog id="m-withdraw" class="modal">
+    <form method="dialog" class="mhead"><h3>Withdraw</h3><button aria-label="Close">✕</button></form>
+    <div class="mbody">
+      <label class="f file">Record file<input id="w-file" autofocus type="file" accept=".json,application/json" /><span id="w-fname">Choose a record…</span></label>
+      <label class="f">Record password<input id="w-pw" type="password" autocomplete="current-password" /></label>
+      <label class="radio"><input type="radio" name="w-mode" value="keep" checked /> Withdraw an amount, keep the account</label>
+      <label class="radio"><input type="radio" name="w-mode" value="close" /> Close the account (pays the whole balance)</label>
+      <label class="f" id="w-amt-wrap">Amount, ETH<input id="w-amt" inputmode="decimal" /></label>
+      <div class="calldata" id="w-cd" hidden></div>
+      <p class="progress" id="w-prog"></p>
+      <p class="err" id="w-err"></p>
+      <button class="btn light wide" id="w-go">Withdraw</button>
+    </div>
+  </dialog>
+
+  <dialog id="m-topup" class="modal">
+    <form method="dialog" class="mhead"><h3>Top up</h3><button aria-label="Close">✕</button></form>
+    <div class="mbody">
+      <label class="f file">Record file<input id="t-file" autofocus type="file" accept=".json,application/json" /><span id="t-fname">Choose a record…</span></label>
+      <label class="f">Record password<input id="t-pw" type="password" autocomplete="current-password" /></label>
+      <label class="f">Add, ETH<input id="t-amt" inputmode="decimal" value="0.01" /></label>
+      <p class="hint">The record proves the account is still yours before any ETH is sent: the vault refuses a top-up whose commitment is not the current one.</p>
+      <p class="progress" id="t-prog"></p>
+      <p class="err" id="t-err"></p>
+      <button class="btn light wide" id="t-go">Top up</button>
+    </div>
+  </dialog>
+
+  <dialog id="m-check" class="modal">
+    <form method="dialog" class="mhead"><h3>Check record</h3><button aria-label="Close">✕</button></form>
+    <div class="mbody">
+      <label class="f file">Record file<input id="c-file" autofocus type="file" accept=".json,application/json" /><span id="c-fname">Choose a record…</span></label>
+      <label class="f">Record password (optional)<input id="c-pw" type="password" autocomplete="current-password" /></label>
+      <p class="hint">Read-only, nothing is sent. Without a password only public fields are compared with the vault; with it, the current link is verified too.</p>
+      <button class="btn wide" id="c-go">Check</button>
+      <pre class="calldata" id="c-out" hidden></pre>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo-mark" viewBox="0 0 32 32"><circle cx="12" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="3" opacity=".55"/><circle cx="20" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="3" opacity=".9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></symbol>
+    <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+  </svg>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

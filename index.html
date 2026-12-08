@@ -1,469 +1,121 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PairLock Vault: a wallet key alone opens nothing</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
-  <meta name="description" content="An ETH vault where every withdrawal needs your wallet key and a one-time secret from a record file on your own disk. One transaction per withdrawal, recipient fixed in advance." />
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=JetBrains+Mono:wght@400;500;600&display=swap" />
-  <link rel="stylesheet" href="tokens.css" />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="editorial.css" />
-  <script src="theme-init.js"></script>
-  <script src="config.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PairLock Vault: a wallet key alone opens nothing</title>
+<meta name="description" content="An open-source ETH vault on any EVM chain. Every withdrawal needs your wallet key and a one-time secret from a record file on your own disk.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PairLock Vault"><meta property="og:title" content="PairLock Vault: a wallet key alone opens nothing">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif&family=Schibsted+Grotesk:wght@400;500&display=swap">
+<link rel="stylesheet" href="n/kit.css">
+<link rel="stylesheet" href="n/style.css">
+<link rel="stylesheet" href="n/pl.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
-<body>
-  <a class="skip" href="#top">Skip to content</a>
+<body class="home">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+ <nav class="l" aria-label="Main"><div class="drop"><button type="button" aria-expanded="false" aria-controls="product">Product<i aria-hidden="true"></i></button><div class="panel" id="product">
+  <a href="app/"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h8v1h-8zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h4v1h-4zM0 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>Web app</b><small>Deposit, withdraw and check a vault from your browser.</small></span><span class="tag live lined">Live</span></a>
+  <a data-rel="desktop"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>Desktop</b><small>The same app for Windows, macOS and Linux.</small></span><span class="tag live lined">Live</span></a>
+  <a data-rel="cli"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>CLI</b><small>Records and calldata in a terminal. It never sends anything.</small></span><span class="tag live lined">Live</span></a>
+  <a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>SDK</b><small>pairlock-vault on npm, for your own app.</small></span><span class="tag live lined">Live</span></a>
+  <a href="deploy/"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h12v1h-12zM0 2h3v1h-3zM4 2h4v1h-4zM9 2h3v1h-3zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h2v1h-2zM5 4h2v1h-2zM10 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h2v1h-2zM0 7h2v1h-2zM5 7h2v1h-2zM10 7h2v1h-2zM0 8h2v1h-2zM5 8h2v1h-2zM10 8h2v1h-2zM0 9h2v1h-2zM5 9h2v1h-2zM10 9h2v1h-2z"></path></svg><span><b>Deploy</b><small>Put the vault on another EVM chain from your own wallet.</small></span><span class="tag live lined">Open</span></a>
+  <p class="note">Testnets are live. The contract is not audited yet. <a href="#networks">Networks</a></p></div></div><a href="#how">How it works</a><a href="#tools">Download</a><a href="#faq">FAQ</a></nav>
+ <a class="logo" href="./" aria-label="PairLock Vault home"><svg viewBox="0 0 700 700" aria-hidden="true"><circle cx="250" cy="350" r="225" fill="none"/><circle cx="450" cy="350" r="225" fill="none"/></svg>PairLock</a>
+ <div class="cta"><nav class="r" aria-label="Code"><div class="drop rs"><button type="button" aria-expanded="false" aria-controls="code">Code<i aria-hidden="true"></i></button><div class="panel" id="code">
+  <a data-cfg="github"><svg class="ic" viewBox="0 0 12 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2z"></path></svg><span><b>GitHub</b><small>The contract, CLI, SDK, desktop app and this site</small></span></a>
+  <a data-cfg="gitlab"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>GitLab</b><small>A mirror of the same repository</small></span></a>
+  <a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>npm</b><small>The JavaScript SDK, pairlock-vault</small></span></a></div></div><a data-cfg="readme">Docs</a></nav><a class="btn main header lined" href="app/"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h8v1h-8zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h4v1h-4zM0 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span>Open the app</span></a></div>
+ <details class="menu"><summary><span class="o">Menu</span><span class="c">Close</span></summary><div class="drawer"><p class="grp">Product</p><div class="prods">
+  <a href="app/"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h8v1h-8zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h4v1h-4zM0 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>Web app</b><small>Deposit, withdraw and check a vault.</small></span><span class="tag live">Live</span></a>
+  <a data-rel="desktop"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>Desktop</b><small>Windows, macOS and Linux.</small></span><span class="tag live">Live</span></a>
+  <a data-rel="cli"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>CLI</b><small>Records and calldata in a terminal.</small></span><span class="tag live">Live</span></a>
+  <a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>SDK</b><small>pairlock-vault on npm.</small></span><span class="tag live">Live</span></a>
+  <a href="deploy/"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h12v1h-12zM0 2h3v1h-3zM4 2h4v1h-4zM9 2h3v1h-3zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h2v1h-2zM5 4h2v1h-2zM10 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h2v1h-2zM0 7h2v1h-2zM5 7h2v1h-2zM10 7h2v1h-2zM0 8h2v1h-2zM5 8h2v1h-2zM10 8h2v1h-2zM0 9h2v1h-2zM5 9h2v1h-2zM10 9h2v1h-2z"></path></svg><span><b>Deploy</b><small>Another EVM chain, from your wallet.</small></span><span class="tag live">Open</span></a></div>
+  <div class="links"><a href="#how"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h6v1h-6zM2 1h2v1h-2zM8 1h2v1h-2zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h2v1h-2zM8 3h2v1h-2zM0 4h12v1h-12zM0 5h12v1h-12zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h6v1h-6zM7 8h5v1h-5zM0 9h12v1h-12zM0 10h12v1h-12z"></path></svg>How it works</a><a href="#networks"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h6v1h-6zM1 1h10v1h-10zM0 2h4v1h-4zM5 2h2v1h-2zM8 2h4v1h-4zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM5 5h2v1h-2zM5 6h2v1h-2zM5 7h2v1h-2zM5 8h2v1h-2zM5 9h2v1h-2zM5 10h2v1h-2z"></path></svg>Networks</a><a href="#road"><svg class="ic" viewBox="0 0 12 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M9 0h3v1h-3zM9 1h3v1h-3zM9 2h3v1h-3zM5 3h7v1h-7zM5 4h7v1h-7zM5 5h7v1h-7zM0 6h12v1h-12zM0 7h12v1h-12zM0 8h12v1h-12z"></path></svg>Progress</a><a href="#faq"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 0h4v1h-4zM4 1h4v1h-4zM2 2h8v1h-8zM4 3h4v1h-4zM4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4zM4 7h4v1h-4zM2 8h8v1h-8zM2 9h8v1h-8z"></path></svg>FAQ</a><a data-cfg="readme"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>Docs</a></div>
+  <div class="out"><a data-cfg="github"><svg class="ic" viewBox="0 0 12 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2z"></path></svg>GitHub</a><a data-cfg="x" hidden><svg class="ic" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM7 0h2v1h-2zM1 1h2v1h-2zM6 1h2v1h-2zM2 2h2v1h-2zM5 2h2v1h-2zM3 3h3v1h-3zM3 4h3v1h-3zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM7 7h2v1h-2z"></path></svg>Follow on X</a></div></div></details>
+</header>
+<main id="main">
+<section class="hero">
+ <div class="pl-scene" aria-hidden="true"><svg class="pl-eng" viewBox="0 0 820 560" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><defs><pattern id="eg1-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1"/></pattern><clipPath id="eg1-a"><circle cx="300" cy="280" r="250"/></clipPath><mask id="eg1-m"><rect width="820" height="560" fill="#fff"/><circle cx="520" cy="280" r="262" fill="#000"/></mask></defs><g mask="url(#eg1-m)"><circle cx="300" cy="280" r="160.0" stroke-width="1.76"/><circle cx="300" cy="280" r="165.5" stroke-width="0.80"/><circle cx="300" cy="280" r="171.0" stroke-width="0.80"/><circle cx="300" cy="280" r="176.5" stroke-width="0.80"/><circle cx="300" cy="280" r="182.0" stroke-width="1.76"/><circle cx="300" cy="280" r="187.5" stroke-width="0.80"/><circle cx="300" cy="280" r="193.0" stroke-width="0.80"/><circle cx="300" cy="280" r="198.5" stroke-width="0.80"/><circle cx="300" cy="280" r="204.0" stroke-width="1.76"/><circle cx="300" cy="280" r="209.5" stroke-width="0.80"/><circle cx="300" cy="280" r="215.0" stroke-width="0.80"/><circle cx="300" cy="280" r="220.5" stroke-width="0.80"/><circle cx="300" cy="280" r="226.0" stroke-width="1.76"/><circle cx="300" cy="280" r="231.5" stroke-width="0.80"/><circle cx="300" cy="280" r="237.0" stroke-width="0.80"/><circle cx="300" cy="280" r="242.5" stroke-width="0.80"/><circle cx="300" cy="280" r="248.0" stroke-width="1.76"/></g><circle cx="520" cy="280" r="160.0" stroke-width="1.76"/><circle cx="520" cy="280" r="165.5" stroke-width="0.80"/><circle cx="520" cy="280" r="171.0" stroke-width="0.80"/><circle cx="520" cy="280" r="176.5" stroke-width="0.80"/><circle cx="520" cy="280" r="182.0" stroke-width="1.76"/><circle cx="520" cy="280" r="187.5" stroke-width="0.80"/><circle cx="520" cy="280" r="193.0" stroke-width="0.80"/><circle cx="520" cy="280" r="198.5" stroke-width="0.80"/><circle cx="520" cy="280" r="204.0" stroke-width="1.76"/><circle cx="520" cy="280" r="209.5" stroke-width="0.80"/><circle cx="520" cy="280" r="215.0" stroke-width="0.80"/><circle cx="520" cy="280" r="220.5" stroke-width="0.80"/><circle cx="520" cy="280" r="226.0" stroke-width="1.76"/><circle cx="520" cy="280" r="231.5" stroke-width="0.80"/><circle cx="520" cy="280" r="237.0" stroke-width="0.80"/><circle cx="520" cy="280" r="242.5" stroke-width="0.80"/><circle cx="520" cy="280" r="248.0" stroke-width="1.76"/><circle cx="520" cy="280" r="156" fill="url(#eg1-h)" stroke="none" opacity=".55"/><g clip-path="url(#eg1-a)" opacity=".5"><circle cx="300" cy="280" r="156" fill="url(#eg1-h)" stroke="none" mask="url(#eg1-m)"/></g><line x1="0" y1="540" x2="820" y2="540" stroke-width="1"/><line x1="0" y1="548" x2="820" y2="548" stroke-width=".6"/></svg></div>
+ <div class="say"><h1>A wallet key alone <span class="nb">opens nothing</span></h1>
+ <p>An ETH vault where every withdrawal needs <span class="nb">your wallet key</span> and a one-time secret from a record file on <span class="nb">your own disk.</span></p>
+ <div class="go"><a class="btn main lined" href="app/">Open the app</a><a class="btn lined" data-cfg="contract">Read the contract</a></div></div>
+</section>
 
-  <!-- ============ ANNOUNCEMENT ============ -->
-  <div class="announce" role="note">
-    <div class="wrap announce-in">
-      <span class="announce-tag">Open source</span>
-      <span class="announce-txt">MIT licensed · <span data-cfg-text="audit"></span> · <span id="announce-net"></span></span>
-      <a class="more inv" id="announce-link" target="_blank" rel="noopener">Read the contract <span class="arr" aria-hidden="true">→</span></a>
-    </div>
-  </div>
+<section class="sp sp-miner" id="how"><div class="wrap"><div class="sp-stone flip">
+ <figure class="sp-art"><div class="pl-art" aria-hidden="true"><svg class="pl-eng" viewBox="0 0 820 560" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><defs><pattern id="eg2-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1"/></pattern><clipPath id="eg2-a"><circle cx="300" cy="280" r="250"/></clipPath><mask id="eg2-m"><rect width="820" height="560" fill="#fff"/><circle cx="520" cy="280" r="262" fill="#000"/></mask></defs><g mask="url(#eg2-m)"><circle cx="300" cy="280" r="160.0" stroke-width="1.76"/><circle cx="300" cy="280" r="165.5" stroke-width="0.80"/><circle cx="300" cy="280" r="171.0" stroke-width="0.80"/><circle cx="300" cy="280" r="176.5" stroke-width="0.80"/><circle cx="300" cy="280" r="182.0" stroke-width="1.76"/><circle cx="300" cy="280" r="187.5" stroke-width="0.80"/><circle cx="300" cy="280" r="193.0" stroke-width="0.80"/><circle cx="300" cy="280" r="198.5" stroke-width="0.80"/><circle cx="300" cy="280" r="204.0" stroke-width="1.76"/><circle cx="300" cy="280" r="209.5" stroke-width="0.80"/><circle cx="300" cy="280" r="215.0" stroke-width="0.80"/><circle cx="300" cy="280" r="220.5" stroke-width="0.80"/><circle cx="300" cy="280" r="226.0" stroke-width="1.76"/><circle cx="300" cy="280" r="231.5" stroke-width="0.80"/><circle cx="300" cy="280" r="237.0" stroke-width="0.80"/><circle cx="300" cy="280" r="242.5" stroke-width="0.80"/><circle cx="300" cy="280" r="248.0" stroke-width="1.76"/></g><circle cx="520" cy="280" r="160.0" stroke-width="1.76"/><circle cx="520" cy="280" r="165.5" stroke-width="0.80"/><circle cx="520" cy="280" r="171.0" stroke-width="0.80"/><circle cx="520" cy="280" r="176.5" stroke-width="0.80"/><circle cx="520" cy="280" r="182.0" stroke-width="1.76"/><circle cx="520" cy="280" r="187.5" stroke-width="0.80"/><circle cx="520" cy="280" r="193.0" stroke-width="0.80"/><circle cx="520" cy="280" r="198.5" stroke-width="0.80"/><circle cx="520" cy="280" r="204.0" stroke-width="1.76"/><circle cx="520" cy="280" r="209.5" stroke-width="0.80"/><circle cx="520" cy="280" r="215.0" stroke-width="0.80"/><circle cx="520" cy="280" r="220.5" stroke-width="0.80"/><circle cx="520" cy="280" r="226.0" stroke-width="1.76"/><circle cx="520" cy="280" r="231.5" stroke-width="0.80"/><circle cx="520" cy="280" r="237.0" stroke-width="0.80"/><circle cx="520" cy="280" r="242.5" stroke-width="0.80"/><circle cx="520" cy="280" r="248.0" stroke-width="1.76"/><circle cx="520" cy="280" r="156" fill="url(#eg2-h)" stroke="none" opacity=".55"/><g clip-path="url(#eg2-a)" opacity=".5"><circle cx="300" cy="280" r="156" fill="url(#eg2-h)" stroke="none" mask="url(#eg2-m)"/></g><line x1="0" y1="540" x2="820" y2="540" stroke-width="1"/><line x1="0" y1="548" x2="820" y2="548" stroke-width=".6"/></svg></div></figure>
+ <div class="sp-say"><h2 class="sp-t"><span lang="la">Duae claves</span> <span class="en">Two keys, one withdrawal</span></h2><p class="sp-lead">Deposit once and choose who gets paid. After that, each withdrawal is a single transaction that only works with your wallet and your record file together.</p>
+ <p class="sp-big"><b data-blk>…</b> <span data-blk-say>the latest block on the network</span></p>
+ <ul class="sp-tiles"><li><span class="sp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"></circle><circle cx="15" cy="12" r="6"></circle></svg></span><b>64</b><span>withdrawals from one record file</span></li><li><span class="sp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></span><b>1 transaction</b><span>for each withdrawal</span></li><li><span class="sp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></span><b>Fixed recipient</b><span>set when you deposit</span></li><li><span class="sp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path></svg></span><b>No admin</b><span>no pause, no upgrade, no reset</span></li></ul>
+ <div class="sp-acts"><a class="btn main lined" href="app/">Open the app</a><a class="btn lined" href="#chain">How a withdrawal works</a><span class="tag live sp-live lined">Live</span></div></div>
+</div></div></section>
 
-  <!-- ============ NAV ============ -->
-  <header class="nav" id="nav">
-    <div class="wrap nav-in">
-      <a href="#top" class="logo" aria-label="PairLock Vault, home">
-        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo-mark"/></svg>
-        <span data-brand></span>
-      </a>
-      <nav class="nav-links" aria-label="Sections">
-        <a href="#flow">How it works</a>
-        <a href="#pillars">Product</a>
-        <a href="#commands">CLI</a>
-        <a href="#guide">Guide</a>
-        <a href="#download">Download</a>
-        <a href="#faq">FAQ</a>
-        <a data-cfg-href="github" target="_blank" rel="noopener">Docs</a>
-      </nav>
-      <div class="nav-actions">
-        <a class="icon-btn" data-cfg-href="x" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></a>
-        <a class="icon-btn" data-cfg-href="github" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a>
-        <a class="icon-btn" data-cfg-href="gitlab" target="_blank" rel="noopener" aria-label="GitLab"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gl"/></svg></a>
-        <a class="icon-btn" data-cfg-href="npm" target="_blank" rel="noopener" aria-label="npm package"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-npm"/></svg></a>
-        <button class="icon-btn theme-toggle" aria-label="Toggle dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg></button>
-        <a class="btn primary buy" data-cfg-href="buyUrl" data-cfg-text="buyLabel" target="_blank" rel="noopener"></a>
-        <a class="btn primary nav-app" href="app/">Open app</a>
-        <button class="icon-btn burger" aria-label="Menu" aria-controls="mobile-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg></button>
-      </div>
-    </div>
-  </header>
-  <nav class="mobile-menu" id="mobile-menu" aria-label="Menu"></nav>
+<section class="sig" id="chain" data-sig data-sizes="64,1,1,2,1,63" data-says="links in your chain, made from your record|wallet signature, worth nothing alone|secret revealed from your record|checks, and both must pass|check failed, so the vault refuses|links left, and the next one is set"><div class="wrap"><div class="sg-stone" data-sg-step="0"><div class="sg-head"><h2 class="sp-t"><span lang="la">Catena</span> <span class="en">Every withdrawal commits the next</span></h2><p class="sp-lead">The vault stores only a hash. Your wallet signs, your record reveals one secret, and the vault checks both. If either is missing, nothing moves.</p></div>
+ <p class="sp-big sg-big"><b data-sg-total>64</b> <span data-sg-say>links in your chain, made from your record</span></p>
+ <div class="sg-bar" role="img" aria-label="A withdrawal: the deposit's commitment, then the wallet signature, then the secret from the record file"><div class="sg-seg pay"></div><div class="sg-seg ml"><span class="sg-mk" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"></circle><path d="M12 12h9M18 12v3M21 12v2"></path></svg></span><i class="sg-bit" aria-hidden="true"></i><svg class="sg-crack" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M22 0l-6 22 9 14-11 20 8 16-7 28"></path></svg></div><div class="sg-seg slh"><span class="sg-mk" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"></circle><circle cx="15" cy="12" r="6"></circle></svg></span></div><span class="sg-stop" aria-hidden="true">1 of 2: refused</span><span class="sg-into" aria-hidden="true">Paid to <b>your recipient</b></span></div>
+ <ol class="sg-key" aria-hidden="true"><li class="pay"><b>Deposit</b><span>stores one hash</span></li><li class="ml"><b>Wallet key</b><span>signs the transaction</span></li><li class="slh"><b>Record secret</b><span>opens one link</span></li></ol>
+ <div class="sg-note" aria-live="polite"><p data-n="0">You deposit once. Your record file keeps a seed on your own disk; from it come 64 secrets. The vault stores only the hash of the first, already bound to your recipient and to the next link.</p><p data-n="1" hidden>To withdraw, your wallet signs an ordinary transaction. On its own that signature moves nothing.</p><p data-n="2" hidden>The record file reveals the next secret. It opens one link, once, and only for your address, this vault and this chain.</p><p data-n="3" hidden>The vault checks both: the sender is your wallet, and the secret hashes to the stored commitment.</p><p data-n="4" hidden>A stolen key without the record, or the record without the key: one check fails and the vault refuses.</p><p data-n="5" hidden>Both pass. The amount goes to the recipient fixed at deposit, and the next commitment takes over.</p></div>
+ <ol class="sg-steps">
+  <li><button type="button" class="sg-step on" data-n="0" aria-pressed="true"><span class="sg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"></path></svg></span><span class="sg-tx"><span class="sg-rn">I</span><span class="sg-h">You deposit and commit</span><span class="sg-n">64 links</span></span></button></li>
+  <li><button type="button" class="sg-step" data-n="1" aria-pressed="false"><span class="sg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"></circle><path d="M12 12h9M18 12v3M21 12v2"></path></svg></span><span class="sg-tx"><span class="sg-rn">II</span><span class="sg-h">Your wallet signs</span><span class="sg-n">1 signature</span></span></button></li>
+  <li><button type="button" class="sg-step" data-n="2" aria-pressed="false"><span class="sg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"></path><path d="M15 3v4h4M9 13h7M9 17h5"></path></svg></span><span class="sg-tx"><span class="sg-rn">III</span><span class="sg-h">Your record reveals a secret</span><span class="sg-n">1 secret</span></span></button></li>
+  <li><button type="button" class="sg-step" data-n="3" aria-pressed="false"><span class="sg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3.2"></circle></svg></span><span class="sg-tx"><span class="sg-rn">IV</span><span class="sg-h">The vault checks both</span><span class="sg-n">2 of 2</span></span></button></li>
+  <li><button type="button" class="sg-step" data-n="4" aria-pressed="false"><span class="sg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect><path d="M13 4l7 7M20 4l-7 7"></path></svg></span><span class="sg-tx"><span class="sg-rn">V</span><span class="sg-h">One missing is enough</span><span class="sg-n">1 of 2</span></span></button></li>
+  <li><button type="button" class="sg-step" data-n="5" aria-pressed="false"><span class="sg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path></svg></span><span class="sg-tx"><span class="sg-rn">VI</span><span class="sg-h">Paid, next link set</span><span class="sg-n">63 left</span></span></button></li>
+ </ol></div></div></section>
 
-  <main id="top" tabindex="-1">
-    <!-- ============ HERO ============ -->
-    <section class="hero">
-      <svg class="engrave" viewBox="0 0 820 560" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><defs><pattern id="eg-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1"/></pattern><clipPath id="eg-a"><circle cx="300" cy="280" r="250"/></clipPath><mask id="eg-m"><rect width="820" height="560" fill="#fff"/><circle cx="520" cy="280" r="262" fill="#000"/></mask></defs><g mask="url(#eg-m)"><circle cx="300" cy="280" r="160.0" stroke-width="1.76"/><circle cx="300" cy="280" r="165.5" stroke-width="0.80"/><circle cx="300" cy="280" r="171.0" stroke-width="0.80"/><circle cx="300" cy="280" r="176.5" stroke-width="0.80"/><circle cx="300" cy="280" r="182.0" stroke-width="1.76"/><circle cx="300" cy="280" r="187.5" stroke-width="0.80"/><circle cx="300" cy="280" r="193.0" stroke-width="0.80"/><circle cx="300" cy="280" r="198.5" stroke-width="0.80"/><circle cx="300" cy="280" r="204.0" stroke-width="1.76"/><circle cx="300" cy="280" r="209.5" stroke-width="0.80"/><circle cx="300" cy="280" r="215.0" stroke-width="0.80"/><circle cx="300" cy="280" r="220.5" stroke-width="0.80"/><circle cx="300" cy="280" r="226.0" stroke-width="1.76"/><circle cx="300" cy="280" r="231.5" stroke-width="0.80"/><circle cx="300" cy="280" r="237.0" stroke-width="0.80"/><circle cx="300" cy="280" r="242.5" stroke-width="0.80"/><circle cx="300" cy="280" r="248.0" stroke-width="1.76"/></g><circle cx="520" cy="280" r="160.0" stroke-width="1.76"/><circle cx="520" cy="280" r="165.5" stroke-width="0.80"/><circle cx="520" cy="280" r="171.0" stroke-width="0.80"/><circle cx="520" cy="280" r="176.5" stroke-width="0.80"/><circle cx="520" cy="280" r="182.0" stroke-width="1.76"/><circle cx="520" cy="280" r="187.5" stroke-width="0.80"/><circle cx="520" cy="280" r="193.0" stroke-width="0.80"/><circle cx="520" cy="280" r="198.5" stroke-width="0.80"/><circle cx="520" cy="280" r="204.0" stroke-width="1.76"/><circle cx="520" cy="280" r="209.5" stroke-width="0.80"/><circle cx="520" cy="280" r="215.0" stroke-width="0.80"/><circle cx="520" cy="280" r="220.5" stroke-width="0.80"/><circle cx="520" cy="280" r="226.0" stroke-width="1.76"/><circle cx="520" cy="280" r="231.5" stroke-width="0.80"/><circle cx="520" cy="280" r="237.0" stroke-width="0.80"/><circle cx="520" cy="280" r="242.5" stroke-width="0.80"/><circle cx="520" cy="280" r="248.0" stroke-width="1.76"/><circle cx="520" cy="280" r="156" fill="url(#eg-h)" stroke="none" opacity=".55"/><g clip-path="url(#eg-a)" opacity=".5"><circle cx="300" cy="280" r="156" fill="url(#eg-h)" stroke="none" mask="url(#eg-m)"/></g><line x1="0" y1="540" x2="820" y2="540" stroke-width="1"/><line x1="0" y1="548" x2="820" y2="548" stroke-width=".6"/></svg>
-      <div class="wrap hero-in">
-        <div class="hero-copy">
-          <p class="dateline reveal"><span id="dl-net"></span><a id="dl-addr" target="_blank" rel="noopener"></a></p>
-          <h1 class="reveal">A wallet key alone opens <span class="accent">nothing</span>.</h1>
-          <p class="lead reveal"><span data-brand></span> holds ETH behind two factors: your wallet key and a one-time secret from a record file on your own disk. Each withdrawal is a single transaction, paid to a recipient you fixed when you deposited.</p>
-          <div class="hero-cta reveal">
-            <a class="btn primary lg" href="app/">Open the app <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn secondary lg" data-cfg-href="github" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg>Read the contract</a>
-          </div>
-          <dl class="netlist reveal">
-            <dt>Live</dt><dd id="nets-live"></dd>
-            <dt>Ready to deploy</dt><dd id="nets-ready"></dd>
-          </dl>
-        </div>
+<section class="orders" id="tools" data-river=".04">
+ <div class="wrap"><div class="tit"><h2><span lang="la">Quattuor instrumenta</span> <span class="en">Four ways to use it</span></h2></div></div>
+ <div class="wrap trio four">
+  <article><img class="art" src="n/e-pila-0.webp" width="150" height="236" alt=""><h3><a href="app/">App</a></h3><p>In your browser, with the wallet you already use.</p></article>
+  <article><img class="art" src="n/e-pila-1.webp" width="150" height="236" alt=""><h3><a data-rel="desktop">Desktop</a></h3><p><a data-dl="PairLock-Vault-windows-x64-setup.exe">Windows</a>, <a data-dl="PairLock-Vault-macos-apple-silicon.dmg">macOS</a> (<a data-dl="PairLock-Vault-macos-intel.dmg">Intel</a>) and <a data-dl="PairLock-Vault-linux-x86_64.AppImage">Linux</a>.</p></article>
+  <article><img class="art" src="n/e-pila-2.webp" width="150" height="236" alt=""><h3><a data-rel="cli">CLI</a></h3><p>Records and calldata in a terminal. It never sends a transaction.</p></article>
+  <article><img class="art" src="n/e-pila-1.webp" width="150" height="236" alt=""><h3><a data-cfg="npm">SDK</a></h3><p><code>npm i pairlock-vault</code> for your own app.</p></article>
+ </div>
+ <div class="wrap foot"><p>All four are open source under the MIT licence.</p><a class="btn lined" data-rel="all">All downloads</a></div>
+</section>
 
-        <div class="hero-side reveal">
-          <div class="hero-stage">
-            <div class="float-card fc-a" aria-hidden="true">
-              <span class="fc-ico"><svg viewBox="0 0 24 24"><use href="#i-files"/></svg></span>
-              <div><b>Record saved</b><small class="mono">64 withdrawals · encrypted</small></div>
-            </div>
-            <div class="cmd-card">
-              <div class="cmd-head"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono">status check</span><span class="chip">read-only</span></div>
-              <label for="cmd-addr" class="cmd-label">Check a wallet before you sign</label>
-              <input id="cmd-addr" class="mono" placeholder="Paste a wallet address (0x…)" autocomplete="off" spellcheck="false" />
-              <pre class="cmd-out" id="cmd-out" aria-live="polite"></pre>
-              <div class="cmd-bar">
-                <span class="cmd-err" id="cmd-err" role="status"></span>
-                <div class="grow"></div>
-                <button class="btn secondary sm" id="cmd-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
-                <a class="btn primary sm" id="cmd-go" href="app/">Open in app <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              </div>
-              <div class="cmd-foot"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg>Built in your browser. Nothing leaves this page; run it on your own machine.</div>
-            </div>
-            <div class="float-card fc-b" aria-hidden="true">
-              <span class="fc-ico ok"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
-              <div><b>withdraw · nonce 0 → 1</b><small class="mono">0.5 ETH → 0x…B0b0 (fixed)</small></div>
-            </div>
-          </div>
-          <div class="ca" id="ca-wrap">
-            <span class="ca-k">CA</span><code id="ca-val" data-cfg-text="token"></code>
-            <button id="ca-copy">Copy</button>
-          </div>
-        </div>
-      </div>
-    </section>
+<section class="sp sp-node" id="networks"><div class="wrap"><div class="sp-stone">
+ <figure class="sp-art"><div class="pl-art" aria-hidden="true"><svg class="pl-eng" viewBox="0 0 820 560" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><defs><pattern id="eg3-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1"/></pattern><clipPath id="eg3-a"><circle cx="300" cy="280" r="250"/></clipPath><mask id="eg3-m"><rect width="820" height="560" fill="#fff"/><circle cx="520" cy="280" r="262" fill="#000"/></mask></defs><g mask="url(#eg3-m)"><circle cx="300" cy="280" r="160.0" stroke-width="1.76"/><circle cx="300" cy="280" r="165.5" stroke-width="0.80"/><circle cx="300" cy="280" r="171.0" stroke-width="0.80"/><circle cx="300" cy="280" r="176.5" stroke-width="0.80"/><circle cx="300" cy="280" r="182.0" stroke-width="1.76"/><circle cx="300" cy="280" r="187.5" stroke-width="0.80"/><circle cx="300" cy="280" r="193.0" stroke-width="0.80"/><circle cx="300" cy="280" r="198.5" stroke-width="0.80"/><circle cx="300" cy="280" r="204.0" stroke-width="1.76"/><circle cx="300" cy="280" r="209.5" stroke-width="0.80"/><circle cx="300" cy="280" r="215.0" stroke-width="0.80"/><circle cx="300" cy="280" r="220.5" stroke-width="0.80"/><circle cx="300" cy="280" r="226.0" stroke-width="1.76"/><circle cx="300" cy="280" r="231.5" stroke-width="0.80"/><circle cx="300" cy="280" r="237.0" stroke-width="0.80"/><circle cx="300" cy="280" r="242.5" stroke-width="0.80"/><circle cx="300" cy="280" r="248.0" stroke-width="1.76"/></g><circle cx="520" cy="280" r="160.0" stroke-width="1.76"/><circle cx="520" cy="280" r="165.5" stroke-width="0.80"/><circle cx="520" cy="280" r="171.0" stroke-width="0.80"/><circle cx="520" cy="280" r="176.5" stroke-width="0.80"/><circle cx="520" cy="280" r="182.0" stroke-width="1.76"/><circle cx="520" cy="280" r="187.5" stroke-width="0.80"/><circle cx="520" cy="280" r="193.0" stroke-width="0.80"/><circle cx="520" cy="280" r="198.5" stroke-width="0.80"/><circle cx="520" cy="280" r="204.0" stroke-width="1.76"/><circle cx="520" cy="280" r="209.5" stroke-width="0.80"/><circle cx="520" cy="280" r="215.0" stroke-width="0.80"/><circle cx="520" cy="280" r="220.5" stroke-width="0.80"/><circle cx="520" cy="280" r="226.0" stroke-width="1.76"/><circle cx="520" cy="280" r="231.5" stroke-width="0.80"/><circle cx="520" cy="280" r="237.0" stroke-width="0.80"/><circle cx="520" cy="280" r="242.5" stroke-width="0.80"/><circle cx="520" cy="280" r="248.0" stroke-width="1.76"/><circle cx="520" cy="280" r="156" fill="url(#eg3-h)" stroke="none" opacity=".55"/><g clip-path="url(#eg3-a)" opacity=".5"><circle cx="300" cy="280" r="156" fill="url(#eg3-h)" stroke="none" mask="url(#eg3-m)"/></g><line x1="0" y1="540" x2="820" y2="540" stroke-width="1"/><line x1="0" y1="548" x2="820" y2="548" stroke-width=".6"/></svg></div></figure>
+ <div class="sp-say"><h2 class="sp-t"><span lang="la">Ubique</span> <span class="en">Any EVM chain, one address</span></h2><p class="sp-lead">The same contract, deployed through the standard CREATE2 deployer, lands at the same address on every chain. Anyone can put it on a new one from their own wallet.</p>
+ <p class="sp-big"><b data-nets-n>…</b> <span>networks live now</span></p>
+ <ul class="sp-tiles"><li><span class="sp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"></path></svg></span><b>Live</b><span data-nets-live>…</span></li><li><span class="sp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"></path></svg></span><b>Ready</b><span data-nets-ready>…</span></li><li><span class="sp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"></rect><path d="M8 9h8M8 13h8M8 17h5"></path></svg></span><b data-addr>…</b><span>the same on every chain</span></li></ul>
+ <div class="sp-acts"><a class="btn main lined" href="deploy/">Deploy on a chain</a><a class="btn lined" href="app/">Open the app</a><span class="tag live sp-live lined">Testnets</span></div></div>
+</div></div></section>
 
-    <!-- ============ FACTS ============ -->
-    <section class="facts band" aria-label="At a glance">
-      <div class="wrap facts-in">
-        <div class="fact reveal"><b>1</b><span>transaction per withdrawal</span></div>
-        <div class="fact reveal"><b>64</b><span>withdrawals per record backup</span></div>
-        <div class="fact reveal"><b>0</b><span>servers, admins or resets</span></div>
-        <div class="fact reveal"><b>Fixed</b><span>recipient, chosen at deposit</span></div>
-      </div>
-    </section>
+<section class="road7" id="road" data-river=".86"><div class="wrap"><div class="tit"><h2><span lang="la">Iter</span> <span class="en">The road to mainnet</span></h2><p>Each stage opens when the one before it works. Real funds wait for an outside review.</p></div><a class="btn lined" data-cfg="github">Follow on GitHub</a></div><div class="path"><ol>
+ <li class="on"><div class="pil on" aria-hidden="true"><img src="n/e-pila-0.webp" alt="" width="150" height="236" loading="lazy"><b>I</b></div><h3>Vault contract</h3><p>Commitment chains, a fixed recipient and no admin.</p><p class="when"><span class="tag live lined">Live</span></p></li>
+ <li class="on"><div class="pil on" aria-hidden="true"><img src="n/e-pila-0.webp" alt="" width="150" height="236" loading="lazy"><b>II</b></div><h3>Web app</h3><p>Deposit, withdraw and check a vault with your own wallet.</p><p class="when"><span class="tag live lined">Live</span></p></li>
+ <li class="on"><div class="pil on" aria-hidden="true"><img src="n/e-pila-1.webp" alt="" width="150" height="236" loading="lazy"><b>III</b></div><h3>CLI and SDK</h3><p>A terminal tool and an npm package that read the same records.</p><p class="when"><span class="tag live lined">Live</span></p></li>
+ <li class="on"><div class="pil on" aria-hidden="true"><img src="n/e-pila-1.webp" alt="" width="150" height="236" loading="lazy"><b>IV</b></div><h3>Desktop apps</h3><p>Windows, macOS and Linux, signed by your own wallet.</p><p class="when"><span class="tag live lined">Live</span></p></li>
+ <li class="on"><div class="pil on" aria-hidden="true"><img src="n/e-pila-2.webp" alt="" width="150" height="236" loading="lazy"><b>V</b></div><h3>Multi-chain</h3><p>One address on every EVM chain, deployed from your own wallet.</p><p class="when"><span class="tag live lined">Testnets</span></p></li>
+ <li><div class="pil" aria-hidden="true"><img src="n/e-pila-2.webp" alt="" width="150" height="236" loading="lazy"><b>VI</b></div><h3>Outside review</h3><p>Independent auditors check the contract.</p><p class="when">Before real funds</p></li>
+ <li><div class="pil" aria-hidden="true"><img src="n/e-pila-2.webp" alt="" width="150" height="236" loading="lazy"><b>VII</b></div><h3>Mainnets</h3><p>Ethereum, Base, Arbitrum, OP and more.</p><p class="when">The last stage</p></li>
+</ol></div></section>
 
-    <!-- ============ FLOW ============ -->
-    <section class="section" id="flow">
-      <div class="wrap">
-        <header class="sec-head">
-          <div><p class="eyebrow reveal">How it works</p>
-            <h2 class="reveal">One record. <span class="accent">One transaction</span> per withdrawal.</h2></div>
-          <p class="sub reveal">Deposit once with a commitment, keep the record file, and withdraw whenever you like. Only the amount is chosen at withdrawal time.</p>
-        </header>
-        <div class="flow reveal">
-          <ol class="flow-left">
-            <li><button class="prompt" data-step="0"><span class="mono">1</span><span class="pt"><b>Deposit 1 ETH and save the record</b><small>Your wallet sends the deposit. The record stays on your disk.</small></span><i class="bar"></i></button></li>
-            <li><button class="prompt" data-step="1"><span class="mono">2</span><span class="pt"><b>Check the account before signing</b><small>A read-only call. Nothing is signed or sent.</small></span><i class="bar"></i></button></li>
-            <li><button class="prompt" data-step="2"><span class="mono">3</span><span class="pt"><b>Withdraw 0.5 ETH in one transaction</b><small>Wallet key plus one secret from the record.</small></span><i class="bar"></i></button></li>
-          </ol>
-          <div class="chain" aria-hidden="true">
-            <p class="chain-h mono">commitment chain</p>
-            <div class="cl" data-l="0"><i></i><span class="mono">c0</span><code>0x0be1…40ab</code></div>
-            <div class="cl" data-l="1"><i></i><span class="mono">c1</span><code>0x7c3a…91fe</code></div>
-            <div class="cl" data-l="2"><i></i><span class="mono">c2</span><code>0x41d9…0c27</code></div>
-            <div class="cl more-l"><i></i><span class="mono">c63</span><code>…</code></div>
-            <p class="chain-note" id="chain-note">c0 committed on deposit</p>
-          </div>
-          <div class="flow-right" aria-live="polite">
-            <div class="tx" id="fc-main"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+<section class="ask" id="faq" data-river=".05"><div class="wrap split"><div class="tit"><h2><span lang="la">Quaestiones</span> <span class="en">Questions people ask</span></h2></div><div class="qs" id="faq-list"></div></div></section>
+</main>
 
-    <!-- ============ PILLARS ============ -->
-    <section class="section band" id="pillars">
-      <div class="wrap">
-        <header class="sec-head">
-          <div><p class="eyebrow reveal">Product</p>
-            <h2 class="reveal">Four properties, <span class="accent">on chain</span>.</h2></div>
-          <p class="sub reveal">The contract enforces every rule, and every rule has unit, fuzz or invariant tests behind it.</p>
-        </header>
-        <div class="bento">
-          <article class="tile tile-hero reveal">
-            <div class="tile-text">
-              <div class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg></div>
-              <h3>One secret, one use</h3>
-              <p>Each commitment fixes the recipient and the next commitment before its salt is ever revealed. A stolen key plus a seen salt can only pay your own recipient and move you to your own next link.</p>
-              <a class="more" href="#faq">Why a leaked secret is harmless <span class="arr" aria-hidden="true">→</span></a>
-            </div>
-            <div class="art art-chain" aria-hidden="true">
-              <div class="chain-row">
-                <div class="link"><b class="mono">c<sub>0</sub></b><span>stored at deposit</span></div>
-                <div class="hop"><i></i><span class="mono">withdraw(salt<sub>0</sub>)</span></div>
-                <div class="link now"><b class="mono">c<sub>1</sub></b><span>current</span></div>
-                <div class="hop"><i></i><span class="mono">withdraw(salt<sub>1</sub>)</span></div>
-                <div class="link"><b class="mono">c<sub>2</sub></b><span>next</span></div>
-                <div class="hop end"><i></i><span class="mono">… c<sub>63</sub> closes</span></div>
-              </div>
-              <ul class="chain-notes">
-                <li><span class="k">fixed in advance</span>recipient · next commitment</li>
-                <li><span class="k">chosen at withdrawal</span>amount, or close</li>
-                <li><span class="k">salt replayed</span>pays your recipient only</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="tile reveal">
-            <div class="art art-local">
-              <div class="pill-prompt">Deposit 1 ETH · recipient <span class="accent-text">0x…B0b0</span></div>
-              <pre class="json mono" id="typed-json"></pre>
-              <div class="json-foot"><span class="chip mono">›_</span><span class="chip mono" data-cfg-text="folder" data-suffix="/records"></span></div>
-            </div>
-            <div class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-disk"/></svg></div>
-            <h3>Stays on your disk</h3>
-            <p>The seed comes from your OS random generator and lives in a local folder, password-encrypted if you want. One file covers many withdrawals.</p>
-            <a class="more" href="#guide">See the record flow <span class="arr" aria-hidden="true">→</span></a>
-          </article>
-
-          <article class="tile reveal">
-            <div class="art art-signer" aria-hidden="true">
-              <div class="signers">
-                <span class="calldata mono">0x8f3a…c41d</span>
-                <span class="sig-arrow"></span>
-                <div class="sig-list">
-                  <span><svg viewBox="0 0 24 24"><use href="#i-term"/></svg>cast</span>
-                  <span><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg>viem</span>
-                  <span><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg>ethers</span>
-                  <span><svg viewBox="0 0 24 24"><use href="#i-chip"/></svg>hardware wallet</span>
-                </div>
-              </div>
-            </div>
-            <div class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"/></svg></div>
-            <h3>Bring your own signer</h3>
-            <p>The CLI only prints calldata. Sign it with cast, viem, ethers or a hardware wallet.</p>
-            <a class="more" href="#commands">See the CLI commands <span class="arr" aria-hidden="true">→</span></a>
-          </article>
-
-          <article class="tile reveal">
-            <div class="art art-status">
-              <div class="canvas-bar">
-                <button class="mini" data-z="in" aria-label="Zoom in">+</button><button class="mini" data-z="out" aria-label="Zoom out">−</button>
-                <button class="mini" data-z="fit" aria-label="Fit">⤢</button><button class="mini" data-z="home" aria-label="Reset zoom">⌂</button>
-                <button class="run" id="run-status">Run status</button>
-              </div>
-              <div class="status-stage"><div class="status-card" id="status-card">
-                <span class="check" id="status-check" aria-hidden="true">✓</span>
-                <div><b>Status</b><code id="status-line" aria-live="polite">ready_to_withdraw: yes</code></div>
-              </div></div>
-              <p class="rpc mono">eth_chainId · eth_getCode · eth_call. No keys, no password.</p>
-            </div>
-            <div class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></div>
-            <h3>Read-only status</h3>
-            <p>See the commitment, nonce, balance and claimable before you pay gas.</p>
-            <a class="more" href="app/">Look up an account in the app <span class="arr" aria-hidden="true">→</span></a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ COMMANDS ============ -->
-    <section class="section" id="commands">
-      <div class="wrap">
-        <header class="sec-head">
-          <div><p class="eyebrow reveal">CLI</p>
-            <h2 class="reveal">It prints calldata. <span class="accent">You sign.</span></h2></div>
-          <p class="sub reveal">One binary turns a record into exact calldata. It never signs and never broadcasts; RPC is used for read-only checks only.</p>
-        </header>
-        <div class="cmds">
-          <article class="cmd reveal"><div class="cmd-top"><span class="cmd-n mono">01</span><h3 class="mono">init</h3></div>
-            <p>Creates the local records folder. Back it up offline from now on.</p>
-            <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> init</pre></article>
-          <article class="cmd reveal"><div class="cmd-top"><span class="cmd-n mono">02</span><h3 class="mono">commit</h3></div>
-            <p>Draws a seed, saves an encrypted record for 64 withdrawals and prints the first commitment.</p>
-            <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> commit --vault 0xVAULT --depositor 0xYOU --rpc $RPC_URL</pre></article>
-          <article class="cmd reveal"><div class="cmd-top"><span class="cmd-n mono">03</span><h3 class="mono">encode-withdraw</h3></div>
-            <p>One calldata for one withdrawal. Use <code>--close</code> to pay out the whole balance.</p>
-            <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> encode-withdraw --record r.json --amount 0.5ether</pre></article>
-          <article class="cmd reveal"><div class="cmd-top"><span class="cmd-n mono">04</span><h3 class="mono">top-up</h3></div>
-            <p>Adds ETH to an open account against the commitment you expect. Same record, no new backup.</p>
-            <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> top-up --record r.json --rpc $RPC_URL</pre></article>
-          <article class="cmd reveal"><div class="cmd-top"><span class="cmd-n mono">05</span><h3 class="mono">status</h3></div>
-            <p>Balance, nonce, commitment and claimable. Catches a stale record before it wastes gas.</p>
-            <pre class="mono"><button class="cp" aria-label="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button>$ <span data-cfg-text="cli"></span> status --record r.json --rpc $RPC_URL</pre></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ GUIDE ============ -->
-    <section class="section band" id="guide">
-      <div class="wrap">
-        <header class="sec-head">
-          <div><p class="eyebrow reveal">Guide</p>
-            <h2 class="reveal">Two ways in, <span class="accent">one record format</span>.</h2></div>
-          <p class="sub reveal">A record made in the browser opens in the CLI, and the other way round.</p>
-        </header>
-        <div class="tabs reveal" role="tablist" aria-label="Guide">
-          <button role="tab" class="tab on" id="tab-web" data-tab="web" aria-controls="guide-panel">In the browser</button>
-          <button role="tab" class="tab" id="tab-cli" data-tab="cli" aria-controls="guide-panel">With the CLI</button>
-        </div>
-        <div class="guide reveal" role="tabpanel" id="guide-panel" aria-labelledby="tab-web">
-          <ol class="steps" id="g-steps"></ol>
-          <div class="screen">
-            <div class="screen-bar"><i></i><i></i><i></i><span class="mono" id="g-url"></span></div>
-            <div class="screen-body" id="g-screen" aria-live="polite"></div>
-          </div>
-        </div>
-        <div class="cli-dl" id="cli-dl" hidden>
-          <p class="muted small" id="cli-note">Or build it yourself from source: <code>cargo build --release</code> in <code>cli/</code>.</p>
-          <div class="chips-row">
-            <a class="btn primary" href="app/">Web dashboard</a>
-            <a class="btn secondary" data-kind="cli" data-rel="pairlock-windows-x86_64.exe">Windows x64</a>
-            <a class="btn secondary" data-kind="cli" data-rel="pairlock-macos-arm64">macOS Apple silicon</a>
-            <a class="btn secondary" data-kind="cli" data-rel="pairlock-macos-x86_64">macOS Intel</a>
-            <a class="btn secondary" data-kind="cli" data-rel="pairlock-linux-x86_64">Linux x64</a>
-            <a class="more" data-kind="cli" data-rel="">All files and SHA256SUMS <span class="arr" aria-hidden="true">→</span></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ DOWNLOAD ============ -->
-    <section class="section" id="download">
-      <div class="wrap">
-        <header class="sec-head">
-          <div><p class="eyebrow reveal">Download</p>
-            <h2 class="reveal" id="dl-title">Get the <span class="accent">desktop app</span>.</h2></div>
-          <p class="sub reveal" id="dl-sub">The same dashboard as the web app, in its own window. Records stay on your computer and you sign with your phone wallet over WalletConnect.</p>
-        </header>
-        <div class="os-grid">
-          <article class="os reveal" data-os="win">
-            <div class="os-head"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-win"/></svg></span><span class="yours">Your system</span></div>
-            <h3>Windows</h3><p class="req">Windows 10 or 11, 64-bit</p>
-            <div class="os-btns">
-              <a class="btn primary full" data-kind="desktop" data-rel="PairLock-Vault-windows-x64-setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg>Download installer (.exe)</a>
-              <a class="btn secondary full" data-kind="desktop" data-rel="PairLock-Vault-windows-x64.msi">.msi package</a>
-            </div>
-            <p class="note">Installs for your user only. No admin rights needed.</p>
-          </article>
-          <article class="os reveal" data-os="mac">
-            <div class="os-head"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg></span><span class="yours">Your system</span></div>
-            <h3>macOS</h3><p class="req">macOS 11 or later</p>
-            <div class="os-btns">
-              <a class="btn primary full" data-kind="desktop" data-rel="PairLock-Vault-macos-apple-silicon.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg>Apple silicon</a>
-              <a class="btn secondary full" data-kind="desktop" data-rel="PairLock-Vault-macos-intel.dmg">Intel Mac</a>
-            </div>
-            <p class="note">Pick Apple silicon for any M-series Mac (Apple menu → About This Mac).</p>
-          </article>
-          <article class="os reveal" data-os="linux">
-            <div class="os-head"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg></span><span class="yours">Your system</span></div>
-            <h3>Linux</h3><p class="req">64-bit, WebKitGTK 4.1</p>
-            <div class="os-btns">
-              <a class="btn primary full" data-kind="desktop" data-rel="PairLock-Vault-linux-x86_64.AppImage"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg>AppImage</a>
-              <a class="btn secondary full" data-kind="desktop" data-rel="PairLock-Vault-linux-amd64.deb">Debian / Ubuntu (.deb)</a>
-            </div>
-            <p class="note">AppImage runs on most distributions, Fedora and Arch included.</p>
-          </article>
-        </div>
-
-        <div id="inst-wrap">
-          <div class="inst-head">
-            <h3 class="inst-title reveal">Installing</h3>
-            <span class="inst-pending reveal" id="inst-note" hidden>Available with the first release</span>
-          </div>
-          <p class="sub small reveal">The builds are not signed with a paid Apple or Microsoft certificate yet, so each system asks once. After that they open normally.</p>
-          <div class="inst-grid">
-            <article class="inst reveal">
-              <div class="inst-art" aria-hidden="true"><div class="win-mock light-mock">
-                <div class="tl"><i></i><i></i><i></i><span data-brand></span></div>
-                <div class="drag"><div class="app-ico"><svg viewBox="0 0 32 32"><use href="#logo-mark"/></svg><small data-brand></small></div>
-                  <span class="arr">→</span><div class="folder"><span></span><small>Applications</small></div></div>
-              </div></div>
-              <div class="inst-body">
-                <h4><span class="os-ico sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg></span>macOS</h4><p class="muted">macOS asks once, then it opens normally.</p>
-                <ol><li>Open the .dmg, drag <b data-brand></b> into <b>Applications</b>, then open it</li>
-                    <li>macOS cannot verify the developer yet: click <b>Done</b></li>
-                    <li>System Settings → Privacy &amp; Security → <b>Open Anyway</b></li></ol>
-              </div>
-            </article>
-            <article class="inst reveal">
-              <div class="inst-art" aria-hidden="true"><div class="win-mock light-mock list">
-                <div class="list-h">Downloads</div>
-                <div class="row sel"><i></i><span class="fn" data-file="windows-x64-setup.exe"></span><small>1.5 MB</small></div>
-                <div class="row"><i></i><span class="fn" data-file="windows-x64.msi"></span><small>2.1 MB</small></div>
-                <div class="row"><i></i><span>SHA256SUMS</span><small>1 KB</small></div>
-              </div></div>
-              <div class="inst-body">
-                <h4><span class="os-ico sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-win"/></svg></span>Windows</h4><p class="muted">SmartScreen asks once, then it installs.</p>
-                <ol><li>Open the setup <b>.exe</b> you downloaded</li>
-                    <li>On the SmartScreen screen, click <b>More info</b></li>
-                    <li>Check the file name, then click <b>Run anyway</b></li></ol>
-              </div>
-            </article>
-            <article class="inst reveal">
-              <div class="inst-art" aria-hidden="true"><div class="win-mock term">
-                <div class="tl"><i></i><i></i><i></i>Terminal</div>
-                <pre class="mono" id="linux-term"></pre>
-              </div></div>
-              <div class="inst-body">
-                <h4><span class="os-ico sm"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg></span>Linux</h4><p class="muted">No warning. Pick the package for your system.</p>
-                <ol><li>AppImage: <code>chmod +x</code>, then run it</li>
-                    <li>Ubuntu, Debian: <code>sudo apt install ./….deb</code></li>
-                    <li>Fedora, Arch and others: use the <b>AppImage</b></li></ol>
-              </div>
-            </article>
-          </div>
-          <p class="verify reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg><span>Every file is built by GitHub Actions from the public source and can be checked: <code>sha256sum -c SHA256SUMS</code> and <code>gh attestation verify &lt;file&gt;</code>. <a class="more" data-kind="desktop" data-rel="">All files and checksums <span class="arr" aria-hidden="true">→</span></a></span></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ FAQ ============ -->
-    <section class="section band" id="faq">
-      <div class="wrap faq">
-        <header class="faq-head">
-          <p class="eyebrow reveal">FAQ</p>
-          <h2 class="reveal">Before you <span class="accent">deposit</span>.</h2>
-          <p class="sub reveal">Short answers here. The README has the long ones.</p>
-          <a class="more reveal" data-cfg-href="github" target="_blank" rel="noopener">Read the README <span class="arr" aria-hidden="true">→</span></a>
-        </header>
-        <div class="faq-list reveal" id="faq-list"></div>
-      </div>
-    </section>
-
-    <!-- ============ CTA ============ -->
-    <section class="cta-band">
-      <div class="wrap cta">
-        <div>
-          <h2>Start with a small amount.</h2>
-          <p class="lead">Read the contract, then try it in the app or the CLI. Keep the record file somewhere safe.</p>
-        </div>
-        <div class="cta-row">
-          <a class="btn primary lg buy" data-cfg-href="buyUrl" data-cfg-text="buyLabel" target="_blank" rel="noopener"></a>
-          <a class="btn primary lg" href="app/">Open app <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn outline-inv lg" data-cfg-href="github" target="_blank" rel="noopener">View source</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap foot-in">
-      <div class="foot-brand">
-        <a href="#top" class="logo"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#logo-mark"/></svg><span data-brand></span></a>
-        <p class="muted small">Your key and your record. Nothing in between.</p>
-      </div>
-      <div class="cols">
-        <div><h2 class="col-h">Product</h2><a href="app/">App</a><a href="#flow">How it works</a><a href="#pillars">Product</a><a href="#commands">CLI</a><a href="#guide">Guide</a><a href="#download">Download</a></div>
-        <div><h2 class="col-h">Resources</h2><a data-cfg-href="github">README</a><a data-cfg-href="github">Tests</a><a id="vault-link" target="_blank" rel="noopener">Vault contract</a><a href="#faq">FAQ</a></div>
-        <div><h2 class="col-h">Connect</h2><a data-cfg-href="github">GitHub</a><a data-cfg-href="gitlab">GitLab mirror</a><a data-cfg-href="npm">npm SDK</a><a data-cfg-href="github">Issues</a></div>
-      </div>
-    </div>
-    <div class="wrap"><div class="legal">
-      <span>MIT License · <span data-cfg-text="audit"></span></span>
-      <span>© <span data-cfg-text="year"></span> <span data-brand></span> contributors</span>
-    </div></div>
-  </footer>
-
-  <div class="toast" id="toast" role="status"></div>
-
-  <!-- ============ ICON SPRITE ============ -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="logo-mark" viewBox="0 0 32 32"><circle cx="12" cy="16" r="8.5" fill="none" style="stroke:var(--brand)" stroke-width="3"/><circle cx="20" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></symbol>
-    <symbol id="i-gl" viewBox="0 0 24 24"><path fill="currentColor" d="m23.6 9.593-.033-.086L20.3.98a.851.851 0 0 0-.336-.405.874.874 0 0 0-.997.054.875.875 0 0 0-.29.44L16.47 7.818H7.537L5.333 1.07a.857.857 0 0 0-.29-.441.874.874 0 0 0-.997-.054.858.858 0 0 0-.336.405L.433 9.502l-.032.086a6.066 6.066 0 0 0 2.012 7.01l.01.009.03.021 4.977 3.727 2.462 1.863 1.5 1.132a1.008 1.008 0 0 0 1.22 0l1.499-1.132 2.461-1.863 5.006-3.75.013-.01a6.068 6.068 0 0 0 2.01-7.002z"/></symbol>
-    <symbol id="i-npm" viewBox="0 0 24 24"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></symbol>
-    <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></g></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" stroke-width="1.6"/><path d="M8 12.3l2.6 2.6L16.2 9.3"/></g></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3Z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></g></symbol>
-    <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
-    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="9" height="8" rx="4"/><rect x="13" y="8" width="9" height="8" rx="4"/></g></symbol>
-    <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></g></symbol>
-    <symbol id="i-screen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M7 9l2 2-2 2"/></g></symbol>
-    <symbol id="i-files" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10M10 8h7M10 12h7M10 16h4"/></g></symbol>
-    <symbol id="i-disk" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></g></symbol>
-    <symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20l4-1 11-11-3-3L5 16l-1 4Z"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
-    <symbol id="i-term" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 7l5 5-5 5M12 17h7"/></symbol>
-    <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></g></symbol>
-    <symbol id="i-chip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></g></symbol>
-    <symbol id="i-win" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5 10.5 4.4v7.1H3V5.5Zm8.5-1.2L21 3v8.5h-9.5V4.3ZM3 12.5h7.5v7.1L3 18.5v-6Zm8.5 0H21V21l-9.5-1.3v-7.2Z"/></symbol>
-    <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.3-.9-1.7 0-3.2 1-4.1 2.5-1.8 3.1-.5 7.6 1.2 10.1.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.5.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-.9-2.4-3.7ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z"/></symbol>
-    <symbol id="i-linux" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c-2.2 0-3.5 1.8-3.5 4.3 0 1.3-.4 2.2-1.2 3.3C6 11.4 5 13.2 5 15.4c0 .6.1 1.1.3 1.6-.7.4-1.3 1-1.3 1.8 0 1.2 1.6 1.6 3 2.1 1 .4 1.8 1.1 2.8 1.1.8 0 1.4-.4 1.8-.9h.8c.4.5 1 .9 1.8.9 1 0 1.8-.7 2.8-1.1 1.4-.5 3-.9 3-2.1 0-.8-.6-1.4-1.3-1.8.2-.5.3-1 .3-1.6 0-2.2-1-4-2.3-5.8-.8-1.1-1.2-2-1.2-3.3C15.5 3.8 14.2 2 12 2Zm-1.5 4a.8 1 0 1 1 0 2 .8 1 0 0 1 0-2Zm3 0a.8 1 0 1 1 0 2 .8 1 0 0 1 0-2ZM12 8.6c.9 0 1.8.4 1.8.8s-.9 1-1.8 1-1.8-.6-1.8-1 .9-.8 1.8-.8Z"/></symbol>
-  </svg>
-
-  <script src="main.js"></script>
+<footer><div class="wrap"><div class="side"><div class="seat"><div class="pl-seat" aria-hidden="true"><svg class="pl-eng" viewBox="0 0 820 560" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><defs><pattern id="eg4-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1"/></pattern><clipPath id="eg4-a"><circle cx="300" cy="280" r="250"/></clipPath><mask id="eg4-m"><rect width="820" height="560" fill="#fff"/><circle cx="520" cy="280" r="262" fill="#000"/></mask></defs><g mask="url(#eg4-m)"><circle cx="300" cy="280" r="160.0" stroke-width="1.76"/><circle cx="300" cy="280" r="165.5" stroke-width="0.80"/><circle cx="300" cy="280" r="171.0" stroke-width="0.80"/><circle cx="300" cy="280" r="176.5" stroke-width="0.80"/><circle cx="300" cy="280" r="182.0" stroke-width="1.76"/><circle cx="300" cy="280" r="187.5" stroke-width="0.80"/><circle cx="300" cy="280" r="193.0" stroke-width="0.80"/><circle cx="300" cy="280" r="198.5" stroke-width="0.80"/><circle cx="300" cy="280" r="204.0" stroke-width="1.76"/><circle cx="300" cy="280" r="209.5" stroke-width="0.80"/><circle cx="300" cy="280" r="215.0" stroke-width="0.80"/><circle cx="300" cy="280" r="220.5" stroke-width="0.80"/><circle cx="300" cy="280" r="226.0" stroke-width="1.76"/><circle cx="300" cy="280" r="231.5" stroke-width="0.80"/><circle cx="300" cy="280" r="237.0" stroke-width="0.80"/><circle cx="300" cy="280" r="242.5" stroke-width="0.80"/><circle cx="300" cy="280" r="248.0" stroke-width="1.76"/></g><circle cx="520" cy="280" r="160.0" stroke-width="1.76"/><circle cx="520" cy="280" r="165.5" stroke-width="0.80"/><circle cx="520" cy="280" r="171.0" stroke-width="0.80"/><circle cx="520" cy="280" r="176.5" stroke-width="0.80"/><circle cx="520" cy="280" r="182.0" stroke-width="1.76"/><circle cx="520" cy="280" r="187.5" stroke-width="0.80"/><circle cx="520" cy="280" r="193.0" stroke-width="0.80"/><circle cx="520" cy="280" r="198.5" stroke-width="0.80"/><circle cx="520" cy="280" r="204.0" stroke-width="1.76"/><circle cx="520" cy="280" r="209.5" stroke-width="0.80"/><circle cx="520" cy="280" r="215.0" stroke-width="0.80"/><circle cx="520" cy="280" r="220.5" stroke-width="0.80"/><circle cx="520" cy="280" r="226.0" stroke-width="1.76"/><circle cx="520" cy="280" r="231.5" stroke-width="0.80"/><circle cx="520" cy="280" r="237.0" stroke-width="0.80"/><circle cx="520" cy="280" r="242.5" stroke-width="0.80"/><circle cx="520" cy="280" r="248.0" stroke-width="1.76"/><circle cx="520" cy="280" r="156" fill="url(#eg4-h)" stroke="none" opacity=".55"/><g clip-path="url(#eg4-a)" opacity=".5"><circle cx="300" cy="280" r="156" fill="url(#eg4-h)" stroke="none" mask="url(#eg4-m)"/></g><line x1="0" y1="540" x2="820" y2="540" stroke-width="1"/><line x1="0" y1="548" x2="820" y2="548" stroke-width=".6"/></svg></div></div></div><div class="words">
+ <p class="motto"><span lang="la">Clavis sola <span class="nb">nihil aperit.</span></span> <span class="en">A key alone opens nothing.</span></p>
+ <div class="netplate on"><dl><div class="np-st"><dt data-np-net>Network</dt><dd><i aria-hidden="true"></i><span data-np-state>…</span></dd></div><div><dt>Block</dt><dd data-np-block>…</dd></div><div><dt>Vault</dt><dd data-np-vault>…</dd></div><div><dt>Networks live</dt><dd data-np-nets>…</dd></div></dl><a class="np-go" href="app/">Open the app <span aria-hidden="true">→</span></a></div>
+ </div>
+ <nav aria-label="Footer">
+  <div><p class="fh">Product</p><a href="app/"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h8v1h-8zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h4v1h-4zM0 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg>Web app</a><a data-rel="desktop"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg>Desktop</a><a data-rel="cli"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>CLI</a><a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>SDK</a><a href="deploy/"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h12v1h-12zM0 2h3v1h-3zM4 2h4v1h-4zM9 2h3v1h-3zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h2v1h-2zM5 4h2v1h-2zM10 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h2v1h-2zM0 7h2v1h-2zM5 7h2v1h-2zM10 7h2v1h-2zM0 8h2v1h-2zM5 8h2v1h-2zM10 8h2v1h-2zM0 9h2v1h-2zM5 9h2v1h-2zM10 9h2v1h-2z"></path></svg>Deploy</a></div>
+  <div><p class="fh">Learn</p><a href="#how"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h6v1h-6zM2 1h2v1h-2zM8 1h2v1h-2zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h2v1h-2zM8 3h2v1h-2zM0 4h12v1h-12zM0 5h12v1h-12zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h6v1h-6zM7 8h5v1h-5zM0 9h12v1h-12zM0 10h12v1h-12z"></path></svg>How it works</a><a href="#networks"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h6v1h-6zM1 1h10v1h-10zM0 2h4v1h-4zM5 2h2v1h-2zM8 2h4v1h-4zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM5 5h2v1h-2zM5 6h2v1h-2zM5 7h2v1h-2zM5 8h2v1h-2zM5 9h2v1h-2zM5 10h2v1h-2z"></path></svg>Networks</a><a href="#road"><svg class="ic" viewBox="0 0 12 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M9 0h3v1h-3zM9 1h3v1h-3zM9 2h3v1h-3zM5 3h7v1h-7zM5 4h7v1h-7zM5 5h7v1h-7zM0 6h12v1h-12zM0 7h12v1h-12zM0 8h12v1h-12z"></path></svg>Progress</a><a href="#faq"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 0h4v1h-4zM4 1h4v1h-4zM2 2h8v1h-8zM4 3h4v1h-4zM4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4zM4 7h4v1h-4zM2 8h8v1h-8zM2 9h8v1h-8z"></path></svg>FAQ</a></div>
+  <div><p class="fh">Read</p><a data-cfg="contract"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h8v1h-8zM0 1h1v1h-1zM7 1h2v1h-2zM0 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM7 3h4v1h-4zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h6v1h-6zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h7v1h-7zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM2 9h4v1h-4zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg>Contract</a><a data-cfg="readme"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>Docs</a><a data-cfg="security"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h5v1h-5zM0 1h1v4h-1zM7 0h5v1h-5zM11 1h1v4h-1zM0 6h1v4h-1zM0 10h5v1h-5zM11 6h1v4h-1zM7 10h5v1h-5zM5 3h2v1h-2zM5 5h2v1h-2zM5 7h2v1h-2z"></path></svg>Security</a></div>
+  <div><p class="fh">Code</p><a data-cfg="github"><svg class="ic" viewBox="0 0 12 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2z"></path></svg>GitHub</a><a data-cfg="gitlab"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg>GitLab</a><a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>npm</a><a data-cfg="x" hidden><svg class="ic" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM7 0h2v1h-2zM1 1h2v1h-2zM6 1h2v1h-2zM2 2h2v1h-2zM5 2h2v1h-2zM3 3h3v1h-3zM3 4h3v1h-3zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM7 7h2v1h-2z"></path></svg>X</a></div>
+ </nav>
+ <div class="end"><p><span class="t" data-audit>Not audited yet. Use testnets and small amounts.</span><span class="c">© <span data-year>2026</span> PairLock Vault</span></p><p class="so"><a data-cfg="github" aria-label="PairLock Vault on GitHub"><svg class="ic" viewBox="0 0 12 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2z"></path></svg></a><a data-cfg="x" hidden aria-label="PairLock Vault on X"><svg class="ic" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM7 0h2v1h-2zM1 1h2v1h-2zM6 1h2v1h-2zM2 2h2v1h-2zM5 2h2v1h-2zM3 3h3v1h-3zM3 4h3v1h-3zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM7 7h2v1h-2z"></path></svg></a></p></div></div></footer>
+<script src="config.js"></script>
+<script defer src="n/river.js"></script>
+<script defer src="n/motion.js"></script>
+<script defer src="n/buttons.js"></script>
+<script defer src="n/pl.js"></script>
 </body>
 </html>

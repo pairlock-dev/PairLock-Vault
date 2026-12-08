@@ -1,0 +1,358 @@
+/* Nostra kit: the faucet's design language, shared by the website, web wallet, explorer and desktop app.
+   Built by design/kit/build.py from design/kit/parts. Don't edit kit.css itself. Guide: design/kit/kit.md */
+
+
+
+
+/* ==== 1. buttons.css ==== */
+/* Nostra buttons: the engraved plaque. One shared component for nostra.sh, the docs and the apps.
+   White stone with cut corners, a 1px edge and, 4px inside it, a 1px engraved line that runs unbroken round all eight sides.
+   The main plaque is ink; its engraved line is always cut. A secondary plaque shows its line on hover.
+   Drawing: buttons.js gives each button a small SVG that strokes the edge and the engraved line on whole device pixels, so the
+   diagonals stay as sharp as the straight runs. Without the script, the pseudo-elements below draw the same shape with clip-paths
+   (every inner point sits .414 x its inset further along the edge, so each diagonal stays exactly parallel to the outer cut).
+   The face and the fallback lines live in pseudo-elements, so the keyboard focus ring is never clipped.
+   Variants: .btn (secondary), .btn.main, .btn.ghost. Two sizes and no others: .btn is the content button (44px tall, 16px text,
+   20px each side) and .btn.header the header button (36px, 14px, 16px). Both have the same 9px corner cut and the engraved line
+   4px inside. Icon slot: an .ic svg inside, or .btn.square.
+   States: :hover, :active (a 1px press), :focus-visible, [disabled] or [aria-disabled=true], [aria-pressed=true].
+   Contexts: light by default; inside .on-dark or :root[data-theme=dark] the plaques turn to dark stone with a pale edge.
+   Tune with --line (edge), --fill (face), --etch (the engraved line) and --c (corner cut). */
+.btn{--c:9px;--line:#29233F;--fill:#fff;--etch:transparent;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 20px;border:0;margin:0;background:none;color:#29233F;font:500 16px/1 "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.8,.3,1),color .2s;touch-action:manipulation}
+.btn::before,.btn::after{content:"";position:absolute;inset:0;pointer-events:none;transition:background .2s}
+.btn::after{z-index:-2;background:var(--fill);clip-path:polygon(var(--c) 0px,calc(100% - var(--c)) 0px,calc(100% - 0px) var(--c),calc(100% - 0px) calc(100% - var(--c)),calc(100% - var(--c)) calc(100% - 0px),var(--c) calc(100% - 0px),0px calc(100% - var(--c)),0px var(--c))}
+.btn::before{z-index:-1;background:var(--line);clip-path:polygon(evenodd,var(--c) 0px,calc(100% - var(--c)) 0px,calc(100% - 0px) var(--c),calc(100% - 0px) calc(100% - var(--c)),calc(100% - var(--c)) calc(100% - 0px),var(--c) calc(100% - 0px),0px calc(100% - var(--c)),0px var(--c),var(--c) 0px,calc(calc(var(--c) + 0.414px)) 1px,calc(100% - calc(var(--c) + 0.414px)) 1px,calc(100% - 1px) calc(calc(var(--c) + 0.414px)),calc(100% - 1px) calc(100% - calc(var(--c) + 0.414px)),calc(100% - calc(var(--c) + 0.414px)) calc(100% - 1px),calc(calc(var(--c) + 0.414px)) calc(100% - 1px),1px calc(100% - calc(var(--c) + 0.414px)),1px calc(calc(var(--c) + 0.414px)),calc(calc(var(--c) + 0.414px)) 1px)}
+.btn>.ln{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none;fill:none;stroke-width:1px;shape-rendering:geometricPrecision}
+.btn>.ln .e{stroke:var(--line);transition:stroke .2s}.btn>.ln .k{stroke:var(--etch);transition:stroke .2s}
+.btn.lined::before{display:none}
+.btn:hover{--fill:#ECE9F4;--etch:#BEB2E8}
+.btn:active{--fill:#D9D1F0;transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid #8676C2;outline-offset:4px}
+.btn .ic{width:12px;height:12px;flex:none;margin:0}
+
+.btn.main{--line:#120E22;--fill:linear-gradient(#3B3262,#241D40);--etch:#ffffff5e;color:#fff}
+.btn.main:not(.lined)::before,.btn[aria-pressed=true]:not(.lined)::before{background:var(--etch);clip-path:polygon(evenodd,calc(calc(var(--c) + 1.656px)) 4px,calc(100% - calc(var(--c) + 1.656px)) 4px,calc(100% - 4px) calc(calc(var(--c) + 1.656px)),calc(100% - 4px) calc(100% - calc(var(--c) + 1.656px)),calc(100% - calc(var(--c) + 1.656px)) calc(100% - 4px),calc(calc(var(--c) + 1.656px)) calc(100% - 4px),4px calc(100% - calc(var(--c) + 1.656px)),4px calc(calc(var(--c) + 1.656px)),calc(calc(var(--c) + 1.656px)) 4px,calc(calc(var(--c) + 2.070px)) 5px,calc(100% - calc(var(--c) + 2.070px)) 5px,calc(100% - 5px) calc(calc(var(--c) + 2.070px)),calc(100% - 5px) calc(100% - calc(var(--c) + 2.070px)),calc(100% - calc(var(--c) + 2.070px)) calc(100% - 5px),calc(calc(var(--c) + 2.070px)) calc(100% - 5px),5px calc(100% - calc(var(--c) + 2.070px)),5px calc(calc(var(--c) + 2.070px)),calc(calc(var(--c) + 2.070px)) 5px)}
+.btn.main:hover{--fill:linear-gradient(#4A3F78,#2E2650);--etch:#ffffff85}
+.btn.main:active{--fill:linear-gradient(#241D40,#3B3262)}
+
+.btn.ghost{--line:transparent;--fill:transparent}
+.btn.ghost:hover{--line:#BEB2E8;--fill:#ECE9F4;--etch:transparent}
+.btn.ghost:active{--fill:#D9D1F0}
+
+.btn[aria-pressed=true]{--line:#120E22;--fill:#29233F;--etch:#ffffff5e;color:#fff}
+
+/* The header button (Wallet in the app headers, $NOSTRA on the website). Every other button is the plain .btn */
+.btn.header{min-height:36px;height:36px;padding:0 16px;font-size:14px;gap:8px}
+.btn.square{padding:0;width:44px}.btn.header.square{width:36px}
+
+.btn:disabled,.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed;transform:none}
+.btn:disabled:hover,.btn[aria-disabled=true]:hover{--fill:#fff;--etch:transparent}
+.btn.main:disabled:hover,.btn.main[aria-disabled=true]:hover{--fill:linear-gradient(#3B3262,#241D40);--etch:#ffffff5e}
+.btn.ghost:disabled:hover,.btn.ghost[aria-disabled=true]:hover{--line:transparent;--fill:transparent}
+
+/* Dark panels: dark stone with a lilac edge; the main plaque turns pale */
+.on-dark .btn,:root[data-theme=dark] .btn{--line:#7E72AE;--fill:#241D40;color:#fff}
+.on-dark .btn:hover,:root[data-theme=dark] .btn:hover{--fill:#2E2650;--etch:#ffffff40}
+.on-dark .btn:active,:root[data-theme=dark] .btn:active{--fill:#3B3262}
+.on-dark .btn.main,:root[data-theme=dark] .btn.main,.on-dark .btn[aria-pressed=true],:root[data-theme=dark] .btn[aria-pressed=true]{--line:#fff;--fill:linear-gradient(#F7F4FF,#D8CFF4);--etch:#1E183340;color:#1E1833}
+.on-dark .btn.main:hover,:root[data-theme=dark] .btn.main:hover{--fill:linear-gradient(#fff,#E6DFFA);--etch:#1E183366}
+.on-dark .btn.ghost,:root[data-theme=dark] .btn.ghost{--line:transparent;--fill:transparent}
+.on-dark .btn.ghost:hover,:root[data-theme=dark] .btn.ghost:hover{--line:#7E72AE;--fill:#ffffff14}
+.on-dark .btn:focus-visible,:root[data-theme=dark] .btn:focus-visible{outline-color:#BEB2E8}
+
+/* The lavender footer of nostra.sh */
+footer .btn{--fill:#A99BE0}footer .btn:hover{--fill:#BEB2E8;--etch:#29233F59}footer .btn:active{--fill:#D9D1F0}footer .btn:focus-visible{outline-color:#29233F}
+
+@media(pointer:coarse){.btn:not(.header){min-height:44px}.btn.square:not(.header){width:44px}}
+@media(prefers-reduced-motion:reduce){.btn,.btn::before,.btn::after,.btn>.ln *{transition:none}}
+@media(forced-colors:active){.btn{border:1px solid ButtonText}.btn::before,.btn::after,.btn>.ln{display:none}}
+
+/* ==== 2. tags.css ==== */
+/* Status tags: the small engraved plaque from nostra.sh (site/style.css). buttons.js draws its 1px edge; without it ::after does.
+   .tag (a solid dot), .tag.live (ink, the dot pulses), .tag.later (fainter edge). */
+:root{--tag-ink:#29233F;--tag-dot:#685AA0;--tag-lav:#BEB2E8}
+.tag,.tag.soon,.tag.live,.tag.later,.tag.run,.tag.build,.tag.plan{--c:5px;--face:#fff;--edge:var(--tag-ink);--eo:.55;--dot:var(--tag-dot);position:relative;display:inline-flex;align-items:center;align-self:flex-start;gap:7px;width:max-content;max-width:100%;padding:6px 12px 5px;font:500 11px/1 Geist,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--tag-ink);background:var(--face);border:0;white-space:nowrap;vertical-align:.2em;text-decoration:none;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.tag::before{content:"";flex:none;width:5px;height:5px;background:var(--dot);transform:rotate(45deg)}
+.tag::after{content:"";position:absolute;inset:0;background:var(--edge);opacity:var(--eo);pointer-events:none;clip-path:polygon(evenodd,var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c),var(--c) 0,calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - var(--c) - .414px),calc(var(--c) + .414px) calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) calc(var(--c) + .414px),calc(100% - var(--c) - .414px) 1px,calc(var(--c) + .414px) 1px)}.tag.lined::after{display:none}
+.tag>.ln{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;fill:none;stroke:var(--edge);stroke-opacity:var(--eo);stroke-width:1px}.tag>.ln .k{display:none}
+.tag.live{--face:var(--tag-ink);--edge:var(--tag-ink);--eo:1;--dot:var(--tag-lav);color:#fff}.tag.live::before{animation:tagp 2.4s ease-in-out infinite}@keyframes tagp{50%{opacity:.35}}
+.tag.later,.tag.plan{--eo:.26}.tag.run{--dot:var(--tag-ink)}
+.on-dark .tag{--face:transparent;--edge:#D9D1F0;--eo:.7;--dot:var(--tag-lav);color:#D9D1F0}
+@media(prefers-reduced-motion:reduce){.tag.live::before{animation:none}}
+
+/* Name tags (.ntag inside .ntags): who an address is, e.g. "Faucet" or "Team miner". A flat light plate with a soft lilac
+   tint and small cut corners: no outline, bevel or gradient. 22px tall, like the status tags. The small diamond is the mark;
+   an optional 12px icon can go first (<svg class="ic">) and replaces it. */
+.ntags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;vertical-align:middle}
+.ntag{--c:4px;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 8px;font:500 12px/1 var(--k-sans,Geist,system-ui,sans-serif);letter-spacing:.01em;color:#463B78;white-space:nowrap;background:#EEEBF8;border:0;border-radius:0;box-shadow:none;text-shadow:none;
+ clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.ntag::before{content:"";flex:none;width:4px;height:4px;background:#8676C2;transform:rotate(45deg)}
+.ntag:has(>.ic)::before{display:none}.ntag>.ic{width:12px;height:12px;color:#8676C2}
+:root[data-night] .ntag{color:#DCD5F3;background:#2B2541}:root[data-night] .ntag::before,:root[data-night] .ntag>.ic{background:#A99BE0;color:#A99BE0}
+:root[data-night] .ntag>.ic{background:none}
+
+/* ==== 3. plates.css ==== */
+/* Small plates.
+   .hstat  the header status tag: a cut-corner plate with a 1px ink edge and, 3px inside it, a fainter engraved line;
+           ink text and a lilac dot that pulses while the network answers; .down turns the dot grey
+   .cp     the copy control: one thin cut-corner line round the icon, no plate (a light plate on hover), a copy sign that turns into a check,
+           "Copied" said above it. The plate is 30px; an invisible 44px area round it takes the tap */
+.hstat{--c:5px;--ln:#29233F;--face:#fff;--k:var(--c);position:relative;isolation:isolate;border:0;background:none;
+ clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.hstat::before,.hstat::after{content:"";position:absolute;pointer-events:none}
+.hstat::before{inset:0;z-index:-2;background:var(--ln);opacity:.9;
+ clip-path:polygon(evenodd,var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c),var(--c) 0,
+ calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - var(--c) - .414px),calc(var(--c) + .414px) calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) calc(var(--c) + .414px),calc(100% - var(--c) - .414px) 1px,calc(var(--c) + .414px) 1px)}
+.hstat::after{--i:calc(var(--c) - 1.24px);inset:3px;z-index:-1;background:var(--ln);opacity:.32;
+ clip-path:polygon(evenodd,var(--i) 0,calc(100% - var(--i)) 0,100% var(--i),100% calc(100% - var(--i)),calc(100% - var(--i)) 100%,var(--i) 100%,0 calc(100% - var(--i)),0 var(--i),var(--i) 0,
+ calc(var(--i) + .414px) 1px,1px calc(var(--i) + .414px),1px calc(100% - var(--i) - .414px),calc(var(--i) + .414px) calc(100% - 1px),calc(100% - var(--i) - .414px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--i) - .414px),calc(100% - 1px) calc(var(--i) + .414px),calc(100% - var(--i) - .414px) 1px,calc(var(--i) + .414px) 1px)}
+.hstat{background:var(--face)}
+
+/* Copy: the plate is drawn on ::after (so the control itself isn't clipped) and ::before is the 44px tap area */
+.cp{--c:5px;--face:transparent;--ln:#8676C2;position:relative;isolation:isolate;display:inline-grid;place-items:center;box-sizing:content-box;width:30px;height:30px;padding:7px;margin:-7px -7px -7px -1px;border:0;background:none;vertical-align:middle;color:#54468C;cursor:pointer;flex:none;overflow:visible;transition:color .2s}
+/* the button is 44px for the tap; the plate and its one thin cut-corner line are drawn 7px inside */
+.cp::before,.cp::after{content:"";position:absolute;inset:7px;pointer-events:none;
+ clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.cp::before{z-index:-2;background:var(--face);transition:background .2s}
+.cp::after{z-index:-1;background:var(--ln);opacity:.55;transition:opacity .2s;
+ clip-path:polygon(evenodd,var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c),var(--c) 0,
+ calc(var(--c) + .414px) 1px,1px calc(var(--c) + .414px),1px calc(100% - var(--c) - .414px),calc(var(--c) + .414px) calc(100% - 1px),calc(100% - var(--c) - .414px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--c) - .414px),calc(100% - 1px) calc(var(--c) + .414px),calc(100% - var(--c) - .414px) 1px,calc(var(--c) + .414px) 1px)}
+.cp svg{grid-area:1/1;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:opacity .18s,transform .25s}
+.cp .ok{opacity:0;transform:scale(.6);stroke-width:2.2}
+.cp:hover{--face:#F1EEFA;color:#29233F}.cp:hover::after{opacity:.9}
+.cp:active{transform:translateY(1px)}
+.cp.done{--face:#E8F5EC;--ln:#1F6B3A;color:#1F6B3A}.cp.done .i{opacity:0;transform:scale(.6)}.cp.done .ok{opacity:1;transform:none}
+.cp:focus-visible{outline:2px solid #685AA0;outline-offset:-5px;--face:#F1EEFA}
+.cp .said-c{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cp-wrap{position:relative}
+@media (pointer:coarse){.rows .idc .cp.cp{display:none}} /* in dense rows the copy waits on the detail page */
+@media (prefers-reduced-motion:reduce){.cp,.cp svg,.cp::after{transition:none}}
+
+/* Header status */
+.hstat{display:inline-flex;align-items:center;gap:8px;flex:none;align-self:center;height:22px;padding:0 12px;font:500 11px/1 var(--sub,"Geist",system-ui,sans-serif);letter-spacing:.09em;text-transform:uppercase;color:#29233F;white-space:nowrap}
+.hstat i{flex:none;width:6px;height:6px;border-radius:50%;background:#8676C2;box-shadow:0 0 0 0 #8676C266;animation:hstat 2.4s ease-in-out infinite}
+.hstat.down i,.hstat.soon i{background:#A9A4B5;animation:none;box-shadow:none}
+@keyframes hstat{0%,100%{box-shadow:0 0 0 0 #8676C266;opacity:1}50%{box-shadow:0 0 0 4px #8676C200;opacity:.55}}
+@media (prefers-reduced-motion:reduce){.hstat i{animation:none}}
+:root[data-night] .hstat{--ln:#D9D1F0;--face:#221D2F;color:#ECE9F4}
+:root[data-night] .cp{--face:transparent;--ln:#B3A6E6;color:#DCD5F3}:root[data-night] .cp:focus-visible{outline-color:#B3A6E6}
+:root[data-night] .cp:hover{--face:#2B2541;color:#fff}
+:root[data-night] .cp.done{--face:#1D3326;--ln:#8FD3A8;color:#8FD3A8}
+/* Other stylesheets once gave the copy control its own border and a "Copied" label; the one thin line wins */
+.cp.cp::after{content:"";position:absolute;inset:7px;transform:none;margin:0;padding:0;font:inherit;white-space:normal;color:inherit;border-radius:0}
+.cp.cp{border:0;opacity:1;background:none;box-shadow:none;padding:7px;width:30px;height:30px}
+:root[data-night] .hstat{background:var(--face)}
+.cp-said{position:fixed;z-index:60;transform:translate(-50%,-100%);padding:6px 9px 5px;font:500 12px/1 var(--sub,"Geist",system-ui,sans-serif);color:#fff;background:#29233F;white-space:nowrap;pointer-events:none;
+ clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);animation:cp-said 1.5s ease forwards}
+@keyframes cp-said{0%{opacity:0;translate:0 4px}12%,75%{opacity:1;translate:0 0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cp-said{animation:none}}
+/* The status tag sits beside the logo: .brand holds the lockup and the .hstat, centred on the wordmark.
+   On narrow phones the tag keeps only its dot (the word stays for screen readers) */
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .hstat{flex:none}
+@media (max-width:420px){.brand .hstat{width:22px;height:22px;padding:0;justify-content:center;gap:0}.brand .hstat>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+
+/* ==== 4. kit-components.css ==== */
+/* ==== 4. Tokens ===========================================================================================
+   Every kit colour, size and shadow. Prefixed --k- so they never clash with a page's own names.
+   Night: put data-night on <html> (the explorer's switch); the same names then carry the night values. */
+:root{
+ /* ink and paper */
+ --k-ink:#29233F;--k-deep:#1E1833;--k-paper:#fff;--k-num:#3E3759;
+ /* lilac scale, palest to deepest */
+ --k-mist:#ECE9F4;--k-lav1:#D9D1F0;--k-lav2:#BEB2E8;--k-lav3:#A99BE0;--k-vio1:#8676C2;--k-vio2:#685AA0;--k-vio3:#54468C;--k-quiet:#5A4E8C;
+ /* surfaces: the soft stone panel, the white tile on it, the pale icon tile */
+ --k-stone:#F7F5FB;--k-tile:#fff;--k-icon-bg:#F1EEFA;--k-row-line:#F0EDF7;--k-row-hover:#F8F6FC;
+ /* states */
+ --k-ok:#1F6B3A;--k-ok-bg:#E8F5EC;--k-ok-soft:#F1F8F3;--k-bad:#8B2F4E;--k-bad-bg:#F8EDF1;--k-bad-soft:#FBF3F6;--k-warn:#6B4600;--k-warn-bg:#FFF6E0;
+ /* type */
+ --k-serif:"Instrument Serif",Georgia,serif;--k-sans:Geist,system-ui,sans-serif;--k-body:"Schibsted Grotesk",system-ui,sans-serif;
+ --k-fs-display:clamp(56px,7vw,112px);   /* the big Latin word */
+ --k-fs-number:clamp(46px,5vw,84px);     /* the one large live number */
+ --k-fs-en:clamp(20px,1.9vw,30px);       /* the English line under a Latin title */
+ --k-fs-tile:clamp(24px,2.4vw,36px);     /* a number on a fact tile */
+ --k-fs-card:24px;                       /* a result card's title */
+ --k-fs-body:17px;--k-fs-small:14.5px;--k-fs-label:13.5px;--k-fs-tag:11px;
+ /* spacing scale */
+ --k-s1:4px;--k-s2:8px;--k-s3:12px;--k-s4:16px;--k-s5:24px;--k-s6:32px;--k-s7:48px;--k-s8:clamp(56px,7vw,112px);
+ --k-pad:clamp(22px,3.4vw,56px);
+ /* radii: tile, card, panel; cut corners for small engraved controls */
+ --k-r-tile:14px;--k-r-card:16px;--k-r-panel:28px;--k-cut-s:4px;--k-cut-m:7px;--k-cut-l:14px;
+ /* shadows */
+ --k-sh-tile:0 1px 0 #fff inset,0 14px 30px -26px rgba(41,35,63,.4);
+ --k-sh-object:drop-shadow(0 24px 26px rgba(41,35,63,.14));
+ --k-sh-lift:0 10px 22px -12px rgba(41,35,63,.45);
+}
+:root[data-night]{
+ --k-ink:#ECE8F6;--k-deep:#0F0C17;--k-paper:#15121D;--k-num:#ECE9F4;--k-quiet:#B3A6E6;
+ --k-vio2:#B3A6E6;--k-vio3:#CFC5F5;
+ --k-stone:#1C1827;--k-tile:#221D2F;--k-icon-bg:#15121D;--k-row-line:#2C263C;--k-row-hover:#241F33;
+ --k-ok:#8FD3A8;--k-ok-bg:#1D3326;--k-ok-soft:#18261E;--k-bad:#E7A2B8;--k-bad-bg:#3A1F29;--k-bad-soft:#2A1A21;--k-warn:#F0C66B;--k-warn-bg:#33290F;
+ --k-sh-tile:none;--k-sh-object:drop-shadow(0 24px 26px rgba(0,0,0,.4));--k-sh-lift:0 10px 22px -12px rgba(0,0,0,.7);
+}
+/* Night buttons and tags: secondary plaques turn to dark stone with a pale edge; the main plaque stays ink with its
+   engraved line, so it is still the one that leads */
+:root[data-night] .btn:not(.main){--line:#7E72AE;--fill:#241D40;--etch:transparent;color:#fff}
+:root[data-night] .btn:not(.main):hover{--fill:#2E2650;--etch:#ffffff40}
+:root[data-night] .btn:not(.main):active{--fill:#3B3262}
+:root[data-night] .btn.ghost{--line:transparent;--fill:transparent}
+:root[data-night] .btn.ghost:hover{--line:#7E72AE;--fill:#ffffff14}
+:root[data-night] .btn:focus-visible{outline-color:#BEB2E8}
+:root[data-night] .tag{--face:#1C1827;--edge:#ECE8F6;color:#ECE8F6}
+:root[data-night] .tag.st.w{--face:#3A2A08;--edge:#E2B243;--dot:#E2B243;color:#F5D58A}
+:root[data-night] .tag.st.c{--face:#2A2442;--edge:#B3A6E6;--dot:#B3A6E6;color:#DCD4FA}
+:root[data-night] .tag.st.f{--face:#123321;--edge:#5CC283;--dot:#5CC283;color:#A6E8BE}
+:root[data-night] .tag.st.r{--face:#221D2F;--edge:#ECE8F6;--dot:#ECE8F6;color:#ECE8F6}
+
+/* Payment states as small tags: Waiting, "3 of 7", Final */
+.tag.st{--c:var(--k-cut-s);text-transform:none;letter-spacing:0;font-size:11.5px;padding:4px 8px 3px;gap:5px;vertical-align:.05em}
+.tag.st::before{width:4px;height:4px}
+.tag.st.w{--face:#FFF6E0;--edge:#8A5A00;--dot:#C98A00;color:#6B4600}
+.tag.st.c{--face:#F1EEFA;--edge:#54468C;--dot:#685AA0;color:#3E3460}
+.tag.st.f{--face:#E8F5EC;--edge:#1F6B3A;--dot:#2E8B4E;color:#17552D}
+
+/* ==== 5. Page components (k-) =============================================================================== */
+
+/* The soft borderless stone panel. .k-split lays it out as object + text; .k-flip puts the object on the right */
+.k-panel{position:relative;isolation:isolate;padding:var(--k-pad);border-radius:var(--k-r-panel);background:var(--k-stone);color:var(--k-ink)}
+.k-split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,72px);align-items:center}
+.k-split.k-flip{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.k-split.k-flip>.k-object{order:2}
+.k-split>:not(.k-object){position:relative;z-index:1;min-width:0}
+@media (max-width:900px){.k-split,.k-split.k-flip{grid-template-columns:minmax(0,1fr)}.k-split.k-flip>.k-object{order:-1}}
+
+/* The big object breaking out of the panel: any img, canvas or svg inside, larger than its box and rising over the
+   panel's top edge. Tune with --k-size (the object's width) and --k-rise (how far it rises above the panel) */
+.k-object{--k-size:min(118%,500px);--k-rise:clamp(28px,4vw,64px);position:relative;align-self:stretch;min-height:clamp(240px,30vw,420px);margin:0}
+.k-object>img,.k-object>canvas,.k-object>svg{position:absolute;left:50%;top:calc(-1 * var(--k-pad) - var(--k-rise));width:var(--k-size);height:auto;max-width:none;transform:translateX(-50%);filter:var(--k-sh-object)}
+@media (max-width:900px){.k-object{min-height:0;height:min(64vw,320px)}.k-object>img,.k-object>canvas,.k-object>svg{width:auto;height:118%}}
+
+/* The big Latin title, the plain English under it */
+.k-title{margin:0;font-weight:400;color:var(--k-ink)}
+.k-title [lang]{display:block;font:400 var(--k-fs-display)/.88 var(--k-serif);letter-spacing:-.025em}
+.k-title .en{display:block;margin-top:.7em;font:400 var(--k-fs-en)/1.25 var(--k-sans);letter-spacing:-.02em}
+.k-title.k-small [lang]{font-size:clamp(40px,4.4vw,64px)}
+
+/* An amount: the number, the N mark, then a small TESTNET tag. Use inside .k-number, a tile or a sentence */
+.k-amount{display:inline-flex;align-items:baseline;gap:.16em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k-amount .nmk{width:.62em;height:.62em;flex:none;margin-left:.06em;color:currentColor}
+.k-amount .tag.tag{align-self:center;margin-left:.45em;font-size:10px;padding:5px 9px 4px;gap:6px;vertical-align:0;--c:var(--k-cut-s)}
+.nmk[role=img]{display:inline-block;width:.66em;height:.66em;margin:0 .04em;vertical-align:-.02em;color:currentColor}
+
+/* The one large live number, with what it counts beside it. .k-count on the <b> counts it up once (see kit.md) */
+.k-number{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:24px 0 0}
+.k-number>b{font:400 var(--k-fs-number)/.95 var(--k-serif);letter-spacing:-.02em;color:var(--k-num);font-variant-numeric:tabular-nums}
+.k-number>b .tag.tag{font-size:11px;margin-left:.3em}
+.k-number>span{font:400 clamp(17px,1.6vw,24px)/1.2 var(--k-sans);color:var(--k-vio3)}
+.k-note{margin:10px 0 0;font:400 var(--k-fs-body)/1.5 var(--k-body);color:var(--k-vio3);max-width:32em}
+
+/* Small white fact tiles with an engraved line icon. .k-wide spans the row; a link or button can close a tile */
+.k-tiles{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.k-tiles.k-3{grid-template-columns:repeat(3,minmax(0,1fr))}.k-tiles.k-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.k-tile{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:3px;align-items:center;padding:16px 18px;background:var(--k-tile);border-radius:var(--k-r-tile);box-shadow:var(--k-sh-tile);color:var(--k-ink)}
+.k-tile.k-wide{grid-column:1/-1}
+.k-tile>.k-icon{grid-row:1/4;align-self:start}
+.k-tile>b{font:400 var(--k-fs-tile)/1 var(--k-serif);letter-spacing:-.01em;color:var(--k-num);font-variant-numeric:tabular-nums}
+.k-tile>b .tag.tag{font-size:9.5px}
+.k-tile>span{font:400 var(--k-fs-small)/1.38 var(--k-sans);color:var(--k-vio3)}
+.k-tile>small{font:400 var(--k-fs-label)/1.2 var(--k-sans);color:var(--k-quiet)}
+.k-tile>.btn{grid-column:2;justify-self:start;margin-top:8px}
+@media (max-width:1100px){.k-tiles.k-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.k-tiles,.k-tiles.k-3{grid-template-columns:minmax(0,1fr)}}
+
+/* The engraved icon tile: a cut-corner square holding a 24px line icon (stroke only, currentColor) */
+.k-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;background:var(--k-icon-bg);color:var(--k-vio3);clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+.k-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.k-icon svg .f{fill:currentColor;stroke:none}
+
+/* The countdown ring: --p is how much of the wait has passed, from 0 to 1 */
+.k-ring{--p:0;width:44px;height:44px;flex:none;border-radius:50%;background:conic-gradient(var(--k-vio2) calc(var(--p)*360deg),var(--k-lav1) 0);-webkit-mask:radial-gradient(circle,#0000 11px,#000 12px);mask:radial-gradient(circle,#0000 11px,#000 12px)}
+.k-tile>.k-ring{grid-row:1/4;align-self:start}
+
+/* The engraved cut-corner input (the address field) */
+.k-field{display:flex;gap:10px;align-items:stretch}
+.k-field .btn{flex:none}
+.k-input{--k:var(--k-cut-m);--e:var(--k-ink);--w:1px;--face:var(--k-paper);flex:1;min-width:0;height:44px;padding:0 16px;font:400 16px/1 var(--k-sans);color:var(--k-ink);border:0;border-radius:0;outline:0;
+ background:linear-gradient(var(--e) 0 0) var(--k) 0/calc(100% - 2*var(--k)) var(--w) no-repeat,linear-gradient(var(--e) 0 0) var(--k) 100%/calc(100% - 2*var(--k)) var(--w) no-repeat,linear-gradient(var(--e) 0 0) 0 var(--k)/var(--w) calc(100% - 2*var(--k)) no-repeat,linear-gradient(var(--e) 0 0) 100% var(--k)/var(--w) calc(100% - 2*var(--k)) no-repeat,
+ linear-gradient(to bottom right,#0000 50%,var(--e) 0 calc(50% + var(--w)),#0000 0) 0 0/var(--k) var(--k) no-repeat,linear-gradient(to bottom left,#0000 50%,var(--e) 0 calc(50% + var(--w)),#0000 0) 100% 0/var(--k) var(--k) no-repeat,linear-gradient(to top right,#0000 50%,var(--e) 0 calc(50% + var(--w)),#0000 0) 0 100%/var(--k) var(--k) no-repeat,linear-gradient(to top left,#0000 50%,var(--e) 0 calc(50% + var(--w)),#0000 0) 100% 100%/var(--k) var(--k) no-repeat,var(--face);
+ clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k))}
+.k-input::placeholder{color:#8F86AE}
+.k-input:focus{--e:var(--k-vio2);--w:2px}
+.k-input[aria-invalid=true]{--e:var(--k-bad);--w:1.5px}
+:root[data-night] .k-input{--face:#221D2F}
+@media (max-width:640px){.k-field{flex-direction:column}.k-field .btn{width:100%}.k-input{flex:none;width:100%}}
+
+/* Result and state cards: the sign stands out of the top edge; one large number when it matters.
+   data-kind: ok (sent), bad (a problem), wait (working) */
+.k-state{position:relative;display:grid;gap:4px;margin-top:30px;padding:22px 20px 18px;border-radius:var(--k-r-card);background:var(--k-stone);color:var(--k-ink)}
+.k-state[data-kind=ok]{background:var(--k-ok-soft)}.k-state[data-kind=bad]{background:var(--k-bad-soft)}
+.k-state>.k-icon{position:absolute;left:18px;top:-20px;width:44px;height:44px;background:var(--k-tile);box-shadow:var(--k-sh-lift)}
+.k-state[data-kind=ok]>.k-icon{color:var(--k-ok)}.k-state[data-kind=bad]>.k-icon{color:var(--k-bad)}
+.k-state>div{display:grid;gap:4px;min-width:0;padding-top:12px}
+.k-state .k-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:0;font:400 clamp(40px,3.6vw,54px)/1 var(--k-serif);letter-spacing:-.02em;color:var(--k-num)}
+.k-state .k-big small{font:400 clamp(17px,1.4vw,20px)/1.2 var(--k-sans);letter-spacing:0;color:var(--k-vio3)}
+.k-state b:not(.tag){font:400 var(--k-fs-card)/1.15 var(--k-serif)}
+.k-state p{margin:0;font:400 15px/1.5 var(--k-sans);color:var(--k-vio3)}
+.k-state .k-act{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+.k-state .k-spin{stroke-dasharray:26 12;transform-origin:center;animation:k-spin 1s linear infinite}
+@keyframes k-spin{to{transform:rotate(1turn)}}
+
+/* Tables: a lilac header band, soft row lines; under 820px each row becomes a soft card.
+   Give each <td> data-l="Column name" so the card can label it */
+.k-table{width:100%;border-collapse:separate;border-spacing:0;font:400 15px/1.35 var(--k-sans);color:var(--k-ink)}
+.k-table th{background:var(--k-stone);border:0;padding:10px 14px 9px;text-align:left;font:500 13px/1.2 var(--k-sans);color:var(--k-quiet);white-space:nowrap}
+.k-table th:first-child{border-radius:10px 0 0 10px}.k-table th:last-child{border-radius:0 10px 10px 0}
+.k-table td{border:0;box-shadow:inset 0 -1px var(--k-row-line);padding:11px 14px}
+.k-table tbody tr:last-child td{box-shadow:none}
+.k-table tbody tr:hover td{background:var(--k-row-hover)}
+.k-table tbody tr:hover td:first-child{border-radius:10px 0 0 10px}.k-table tbody tr:hover td:last-child{border-radius:0 10px 10px 0}
+.k-table .r{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:820px){
+ .k-table,.k-table tbody,.k-table tr,.k-table td{display:block}.k-table thead{display:none}
+ .k-table tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px 16px;background:var(--k-stone);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+ .k-table td,.k-table tbody tr:last-child td,.k-table td.r{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;box-shadow:none;padding:0;text-align:left}
+ .k-table td::before{content:attr(data-l);flex:0 0 100%;font:400 12.5px/1.2 var(--k-sans);color:var(--k-quiet)}
+ .k-table td.k-full{grid-column:1/-1}
+ .k-table tbody tr:hover td{background:none}
+}
+
+/* Skeleton loading rows: shaped like what will arrive, so nothing moves when it does */
+.k-skel{display:block;border-radius:6px;background:linear-gradient(90deg,var(--k-mist) 0 40%,var(--k-stone) 50%,var(--k-mist) 60%) 0 0/300% 100%;animation:k-skel 1.4s linear infinite}
+.k-skel.k-h{height:76px;width:min(520px,70%)}.k-skel.k-l{height:18px;width:min(560px,80%);margin-top:18px}.k-skel.k-s{width:min(320px,50%)}.k-skel.k-v{height:40px;width:70%;margin:6px 0 10px}.k-skel.k-r{height:46px;margin-top:8px}
+@keyframes k-skel{to{background-position:-150% 0}}
+:root[data-night]{--k-mist:#221D2F}
+
+/* The branded loader: put its <style> and markup inline at the top of the page (snippet in kit.md) so it shows on the
+   first frame. These rules are the same, for pages that can wait for the stylesheet */
+.k-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--k-paper);color:var(--k-ink);transition:opacity .32s ease,visibility 0s linear .32s}
+.k-loader.k-done,html.ready .k-loader{opacity:0;visibility:hidden;pointer-events:none}
+.k-loader .in{display:grid;justify-items:center;gap:18px;opacity:0;animation:k-in .4s ease .16s forwards}
+.k-loader svg{width:76px;height:76px;overflow:visible}
+.k-loader .a,.k-loader .b{fill:none;stroke-linejoin:miter;stroke-dasharray:100;stroke-dashoffset:100;animation:k-draw 1.3s cubic-bezier(.6,.1,.3,1) .2s forwards}
+.k-loader .a{stroke:currentColor;stroke-width:46}.k-loader .b{stroke:var(--k-paper);stroke-width:20}
+.k-loader .h{fill:url(#k-hatch);opacity:0;animation:k-fill .6s ease 1.25s forwards,k-breathe 2.4s ease-in-out 1.85s infinite alternate}
+.k-loader p{margin:0;font:400 30px/1 var(--k-serif);letter-spacing:-.01em}.k-loader p span{color:var(--k-vio2)}
+.k-loader.k-inline{position:relative;inset:auto;z-index:auto;min-height:260px;border-radius:var(--k-r-card)}
+@keyframes k-in{to{opacity:1}}@keyframes k-draw{to{stroke-dashoffset:0}}@keyframes k-fill{to{opacity:.85}}@keyframes k-breathe{from{opacity:.85}to{opacity:.45}}
+
+/* Less motion: nothing moves that doesn't have to */
+@media (prefers-reduced-motion:reduce){
+ .k-skel,.k-state .k-spin{animation:none}
+ .k-loader .a,.k-loader .b{animation:none;stroke-dashoffset:0}.k-loader .h{animation:none;opacity:.85}.k-loader .in{animation:none;opacity:1}
+}
+
+/* Number and hash faces, the same as nostra.sh (site/style.css is the source):
+   --num-display  big figures: Instrument Serif, lining tabular figures (like the homepage counters)
+   --num-body     figures in tables, tiles and amounts: Geist, lining tabular figures, slight negative tracking like the homepage body
+   --hash         ids and addresses: Geist 500 like the homepage address line, normal spacing (no monospace) */
+:root{--num-display:"Instrument Serif",Georgia,serif;--num-body:Geist,system-ui,sans-serif;--hash:Geist,system-ui,sans-serif;--num-feat:lining-nums tabular-nums}
+.k-num{font-family:var(--num-body);font-variant-numeric:var(--num-feat);letter-spacing:-.01em}
+.k-num-big{font-family:var(--num-display);font-variant-numeric:var(--num-feat);font-weight:400;letter-spacing:-.015em}
+.k-hash{font-family:var(--hash);font-weight:500;letter-spacing:-.005em;font-variant-numeric:normal}
+
+/* Footer links, shared by the explorer, faucet and wallet (the website follows): an even grid across the whole
+   content width, 4 columns on desktop and 2 on phones, display-face links of 22-24px with 44px tap rows */
+footer nav[aria-label="Footer"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-content:stretch;gap:20px clamp(32px,4.4vw,64px);width:100%}
+footer nav[aria-label="Footer"]>div{display:contents}
+footer nav[aria-label="Footer"] a{display:flex;align-items:center;gap:.5em;min-height:44px;padding:0;font:400 clamp(20px,1.65vw,24px)/1.1 var(--serif,"Instrument Serif",Georgia,serif);white-space:nowrap}
+footer nav[aria-label="Footer"] .ic{width:.72em;height:.72em;flex:none}
+@media (max-width:640px){footer nav[aria-label="Footer"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}footer nav[aria-label="Footer"] a{font-size:21px}}

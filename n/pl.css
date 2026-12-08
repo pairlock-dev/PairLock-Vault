@@ -23,3 +23,8 @@
 .sp .sp-art .art.pl-ink { width: 100%; max-width: 100%; margin: 0 auto; max-height: 640px; object-fit: contain; }
 .sp-art:has(.pl-ink) { min-height: 0; display: block; align-self: center; }
 .trio .art.pl-cap { height: 210px; width: 100%; max-width: 300px; object-fit: contain; }
+#token .addr strong { display: block; font: 500 clamp(14px, 1.5vw, 19px)/1.4 ui-monospace, Menlo, monospace; word-break: break-all; }
+#token .addr small { display: block; margin-top: 6px; color: var(--muted, #8F4348); }
+#token .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+#token .pl-note { font-size: 14px; margin: 18px 0 0; opacity: .75; }
+#token .art { width: min(100%, 520px); margin: 24px auto; }

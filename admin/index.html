@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https:; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>PairLock admin</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif&display=swap">
+<style>
+  :root { --ink: #402223; --line: #E8CFCF; --soft: #FBF5F5; --red: #8F4348; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 Geist, system-ui, sans-serif; color: var(--ink); background: #fff; }
+  main { max-width: 620px; margin: 64px auto; padding: 0 20px; }
+  h1 { font: 400 52px/1 "Instrument Serif", Georgia, serif; margin: 0 0 6px; }
+  .sub { color: var(--red); margin: 0 0 28px; }
+  .card { border: 1px solid var(--line); background: var(--soft); padding: 22px; margin: 0 0 16px; }
+  label { display: block; font-weight: 500; margin: 14px 0 6px; }
+  input { width: 100%; font: 14px ui-monospace, Menlo, monospace; padding: 11px 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  input:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  button { font: 500 15px Geist, sans-serif; padding: 11px 18px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer;
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); }
+  button.ghost { background: #fff; color: var(--ink); }
+  button:disabled { opacity: .5; cursor: default; }
+  .msg { margin-top: 12px; min-height: 1.4em; } .ok { color: #2E7D4E; } .bad { color: #B3261E; }
+  .live { font: 13px ui-monospace, monospace; word-break: break-all; }
+  .muted { color: #8F6A6B; font-size: 13px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PairLock admin</h1>
+  <p class="sub">Post the $PAIRLOCK contract address on the landing page.</p>
+
+  <form class="card" id="login" autocomplete="off">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div class="row"><button>Sign in</button></div>
+    <p class="msg" id="login-msg"></p>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="card">
+      <b>Live on the landing page</b>
+      <p class="live" id="current">…</p>
+      <p class="muted" id="updated"></p>
+    </div>
+    <form class="card" id="set" autocomplete="off">
+      <label for="addr">Contract address (CA) on Robinhood Chain</label>
+      <input id="addr" placeholder="0x…" spellcheck="false">
+      <label for="buy">Buy link (optional, https://…)</label>
+      <input id="buy" placeholder="https://…" spellcheck="false">
+      <p class="msg" id="check"></p>
+      <div class="row"><button id="publish">Publish on the landing page</button><button type="button" class="ghost" id="hide">Hide the CA</button></div>
+      <p class="msg" id="set-msg"></p>
+    </form>
+    <p class="muted">The address is checked on Robinhood Chain before you publish. Publishing asks for confirmation; double-check every character.</p>
+  </section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

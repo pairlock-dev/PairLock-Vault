@@ -6,12 +6,12 @@
 
   // Links
   const rel = C.github + "/releases/latest";
-  const cfg = { github: C.github, gitlab: C.gitlab, npm: C.npm, x: C.x, readme: C.github + "#readme",
+  const cfg = { github: C.github, gitlab: C.gitlab, npm: C.npm, x: C.x, readme: "docs/",
     contract: C.github + "/blob/main/contracts/src/Vault.sol", security: C.github + "/blob/main/SECURITY.md" };
   $$("[data-cfg]").forEach((a) => {
     const u = cfg[a.dataset.cfg];
     if (!u) return a.dataset.cfg === "x" ? (a.hidden = true) : a.removeAttribute("href");
-    a.href = u; a.hidden = false; a.target = "_blank"; a.rel = "noopener";
+    a.href = u; a.hidden = false; if (/^https?:/.test(u)) { a.target = "_blank"; a.rel = "noopener"; }
   });
   $$("[data-rel]").forEach((a) => { a.href = rel; a.target = "_blank"; a.rel = "noopener"; });
   $$("[data-dl]").forEach((a) => { a.href = `${rel}/download/${a.dataset.dl}`; });
@@ -41,6 +41,23 @@
   };
   $$("[data-blk-say]").forEach((e) => (e.textContent = `the latest block on ${C.network.name}`));
   tick(); setInterval(() => { if (!document.hidden) tick(); }, 15000);
+
+  // The token's contract address, posted from the admin page (/api/token). Hidden until it is set
+  (async () => {
+    try {
+      const r = await fetch("/api/token", { cache: "no-store" }); if (!r.ok) return;
+      const t = await r.json(); if (!/^0x[0-9a-fA-F]{40}$/.test(t.address || "")) return;
+      $("[data-ca]").textContent = t.address;
+      $("[data-ca-explorer]").href = t.explorerUrl || `https://robinhoodchain.blockscout.com/token/${t.address}`;
+      if (/^https:\/\//.test(t.buyUrl || "")) { $("[data-ca-buy]").href = t.buyUrl; $("[data-ca-buy]").hidden = false; }
+      $("#token").hidden = false;
+      const b = $("[data-ca-copy]");
+      b.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(t.address); b.querySelector("span").textContent = "Copied"; } catch { b.querySelector("span").textContent = "Select it"; }
+        setTimeout(() => (b.querySelector("span").textContent = "Copy address"), 1600);
+      });
+    } catch {}
+  })();
 
   // Phone menu
   const menu = $(".menu");

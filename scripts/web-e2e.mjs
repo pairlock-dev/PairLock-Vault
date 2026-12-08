@@ -66,10 +66,17 @@ await new Promise((r) => server.listen(Number(process.env.WEB_PORT || 0), "127.0
 const APP = `http://127.0.0.1:${server.address().port}/app/`;
 
 // ---- browser
-procs.push(spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${join(work, "profile")}`, "about:blank"], { stdio: "ignore" }));
+// CI Linux runners restrict the user namespaces Chrome's sandbox needs; the test only loads local pages.
+const chromeArgs = ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-dev-shm-usage", `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${join(work, "profile")}`];
+if (process.env.CI && process.platform === "linux") chromeArgs.push("--no-sandbox");
+let chromeErr = "";
+const chrome = spawn(CHROME, [...chromeArgs, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+chrome.stderr.on("data", (d) => { chromeErr = (chromeErr + d).slice(-2000); });
+chrome.on("error", (e) => { chromeErr += String(e); });
+procs.push(chrome);
 let targets;
-for (let i = 0; i < 60; i++) { try { targets = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json`)).json(); break; } catch { await sleep(250); } }
-if (!targets) { console.log("FAIL Chrome did not start (set CHROME)"); finish(1); }
+for (let i = 0; i < 180; i++) { try { targets = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json`)).json(); break; } catch { await sleep(250); } }
+if (!targets) { console.log("FAIL Chrome did not start (set CHROME)" + (chromeErr ? ": " + chromeErr : "")); finish(1); }
 ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
 await new Promise((r) => (ws.onopen = r));
 let id = 0; const pend = {}; const pageErrors = [];

@@ -128,22 +128,20 @@
         </header>
         <div class="flow reveal">
           <ol class="flow-left">
-            <li><button class="prompt" data-step="0"><span class="mono">1</span>Deposit 1 ETH and save the record</button></li>
-            <li><button class="prompt" data-step="1"><span class="mono">2</span>Check the account before signing</button></li>
-            <li><button class="prompt" data-step="2"><span class="mono">3</span>Withdraw 0.5 ETH in one transaction</button></li>
+            <li><button class="prompt" data-step="0"><span class="mono">1</span><span class="pt"><b>Deposit 1 ETH and save the record</b><small>Your wallet sends the deposit. The record stays on your disk.</small></span><i class="bar"></i></button></li>
+            <li><button class="prompt" data-step="1"><span class="mono">2</span><span class="pt"><b>Check the account before signing</b><small>A read-only call. Nothing is signed or sent.</small></span><i class="bar"></i></button></li>
+            <li><button class="prompt" data-step="2"><span class="mono">3</span><span class="pt"><b>Withdraw 0.5 ETH in one transaction</b><small>Wallet key plus one secret from the record.</small></span><i class="bar"></i></button></li>
           </ol>
-          <div class="flow-core" aria-hidden="true">
-            <div class="orb">
-              <div class="orb-in">
-                <svg viewBox="0 0 24 24"><use href="#i-files"/></svg>
-                <span class="orb-label mono" id="orb-label">record saved</span>
-              </div>
-            </div>
+          <div class="chain" aria-hidden="true">
+            <p class="chain-h mono">commitment chain</p>
+            <div class="cl" data-l="0"><i></i><span class="mono">c0</span><code>0x0be1…40ab</code></div>
+            <div class="cl" data-l="1"><i></i><span class="mono">c1</span><code>0x7c3a…91fe</code></div>
+            <div class="cl" data-l="2"><i></i><span class="mono">c2</span><code>0x41d9…0c27</code></div>
+            <div class="cl more-l"><i></i><span class="mono">c63</span><code>…</code></div>
+            <p class="chain-note" id="chain-note">c0 committed on deposit</p>
           </div>
           <div class="flow-right" aria-live="polite">
-            <div class="fcard ghost" id="fc-top"></div>
-            <div class="fcard main" id="fc-main"></div>
-            <div class="fcard ghost" id="fc-bot"></div>
+            <div class="tx" id="fc-main"></div>
           </div>
         </div>
       </div>

@@ -118,27 +118,34 @@
 
   /* ---------- flow animation ---------- */
   const v = short(C.vault);
+  const OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const FLOW = [
-    { label: "record saved", top: ["Wallet", "0xYOU…1a2b"], bot: ["Record · 64 withdrawals", `${C.folder}/records/70997970-n0.json`],
-      main: `<b>depositAndCommit · 1 ETH</b><div class="kv"><div><span>first commitment</span><code>0x0be1…40ab</code></div><div><span style="--c:var(--muted)">recipient (fixed)</span><code>0x…B0b0</code></div></div>` },
-    { label: "status: ready", top: ["Record · 70997970-n0.json", "commitment 0x0be1…40ab"], bot: ["status(0xYOU…1a2b)", "active · balance 1 ETH · nonce 0"],
-      main: `<b>Status · vault ${v}</b><div class="kv"><div><span style="--c:var(--ok)">ready_to_withdraw</span><code>yes</code></div><div><span style="--c:var(--muted)">claimable</span><code>0 ETH</code></div></div>` },
-    { label: "1 calldata", top: ["Record · link 0", "salt 0 opens commitment 0"], bot: ["Vault · nonce 1", "commitment 0x7c3a…91fe"],
-      main: `<b>withdraw · nonce 0 → 1</b><div class="kv"><div><span>amount</span><code>0.5 ETH</code></div><div><span style="--c:var(--muted)">to (fixed)</span><code>0x…B0b0</code></div></div>` },
+    { kind: "Transaction", title: "depositAndCommit", sub: `vault ${v}`, chain: [0, -1], note: "c0 committed on deposit",
+      kv: [["value", "1 ETH"], ["first commitment", "0x0be1…40ab"], ["recipient (fixed)", "0x…B0b0"], ["withdrawals", "64"]],
+      f: [["Wallet key", "signs the deposit", true], ["Record", "saved before sending", true]] },
+    { kind: "Read-only", ro: true, title: "status(0xYOU…1a2b)", sub: "no signature, no gas", chain: [0, -1], note: "c0 is waiting for its salt",
+      kv: [["active", "yes"], ["balance", "1 ETH"], ["nonce", "0"], ["claimable", "0 ETH"]],
+      f: [["Wallet key", "not needed", false], ["Record", "not needed", false]] },
+    { kind: "Transaction", title: "withdraw · nonce 0 → 1", sub: "one call, exact calldata", chain: [1, 0], note: "salt 0 spent · c1 is next",
+      kv: [["amount", "0.5 ETH"], ["to (fixed)", "0x…B0b0"], ["reveals", "salt 0"], ["next commitment", "0x7c3a…91fe"]],
+      f: [["Wallet key", "signs the transaction", true], ["Record secret", "salt 0 opens c0", true]] },
   ];
-  const prompts = $$(".prompt"), fMain = $("#fc-main"), fTop = $("#fc-top"), fBot = $("#fc-bot"), orbL = $("#orb-label");
+  const prompts = $$(".prompt"), fMain = $("#fc-main"), chainLinks = $$(".chain .cl[data-l]"), note = $("#chain-note");
+  const FLOW_MS = 4200;
   let fi = 0, ft;
-  const ghost = ([t, s]) => `<b>${t}</b><small>${s}</small>`;
+  const render = (s) => `
+    <div class="tx-h"><div><b>${s.title}</b><small class="mono">${s.sub}</small></div><span class="pill${s.ro ? " ro" : ""}">${s.kind}</span></div>
+    <div class="tx-kv">${s.kv.map(([k, val]) => `<div><span>${k}</span><code>${val}</code></div>`).join("")}</div>
+    <div class="tx-f"><p>Two factors</p><div>${s.f.map(([n, d, on]) => `<span class="fac${on ? " on" : ""}"><i>${on ? OK : ""}</i><b>${n}</b><small>${d}</small></span>`).join("")}</div></div>`;
   const showFlow = (i) => {
     fi = i; const s = FLOW[i];
-    prompts.forEach((p, k) => p.classList.toggle("on", k === i));
-    fMain.classList.add("swap"); orbL.style.opacity = 0;
-    setTimeout(() => {
-      fMain.innerHTML = s.main; fTop.innerHTML = ghost(s.top); fBot.innerHTML = ghost(s.bot); orbL.textContent = s.label;
-      fMain.classList.remove("swap"); orbL.style.opacity = 1;
-    }, 250);
+    prompts.forEach((p, k) => { p.classList.toggle("on", k === i); p.style.setProperty("--dur", reduced ? "0s" : FLOW_MS + "ms"); });
+    chainLinks.forEach((l, k) => { l.classList.toggle("cur", k === s.chain[0]); l.classList.toggle("spent", k <= s.chain[1]); });
+    note.textContent = s.note;
+    fMain.classList.add("swap");
+    setTimeout(() => { fMain.innerHTML = render(s); fMain.classList.remove("swap"); }, 220);
   };
-  const loopFlow = () => { clearInterval(ft); if (!reduced) ft = setInterval(() => showFlow((fi + 1) % FLOW.length), 3200); };
+  const loopFlow = () => { clearInterval(ft); if (!reduced) ft = setInterval(() => showFlow((fi + 1) % FLOW.length), FLOW_MS); };
   prompts.forEach((p) => p.addEventListener("click", () => { showFlow(+p.dataset.step); loopFlow(); }));
   showFlow(0); loopFlow();
 

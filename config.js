@@ -20,8 +20,8 @@ window.SITE = {
 
   // What exists on GitHub Releases. Download buttons only link when the matching flag is true.
   //   cli:     set true after the first `v*` tag ran .github/workflows/release.yml
-  //   desktop: no desktop app yet
-  releases: { cli: false, desktop: false },
+  //   desktop: set true once the release also carries the desktop installers
+  releases: { cli: true, desktop: true },
 
   // Audit status shown in the footer and FAQ. Keep it truthful.
   audit: "Not audited yet",

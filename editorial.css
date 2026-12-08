@@ -1,0 +1,105 @@
+/* PairLock Vault, editorial edition.
+   Loaded after styles.css. A printed look: paper with grain, blue-black ink, a serif for display type,
+   square controls with an offset print shadow, and engraved (hatched) line art. Orange stays the one accent. */
+
+:root, :root[data-theme="light"] {
+  --bg: #f3f0e8;
+  --band: #ebe6da;
+  --card: #fbf9f4;
+  --card-2: #f5f1e8;
+  --well: #efeadf;
+  --line: rgba(25, 28, 43, 0.14);
+  --line-2: rgba(25, 28, 43, 0.28);
+  --text: #191c2b;
+  --muted: #474a5a;
+  --dim: #5b5e6e;
+  --ink: #191c2b;
+  --ink-2: #23273a;
+  --ink-text: #f3f0e8;
+  --ink-muted: #b9b6c4;
+  --code-bg: #191c2b;
+  --btn: #191c2b;
+  --btn-hover: #0f111c;
+  --btn-active: #0a0c14;
+  --on-btn: #f8f5ee;
+  --dis-bg: #e4dfd3;
+  --shadow-sm: none;
+  --shadow: 0 1px 0 rgba(25, 28, 43, 0.05), 0 18px 40px -26px rgba(25, 28, 43, 0.35);
+  --shadow-lg: 0 1px 0 rgba(25, 28, 43, 0.06), 0 28px 60px -30px rgba(25, 28, 43, 0.45);
+  --print: 4px 4px 0 var(--brand);
+  --radius: 4px;
+  --r-btn: 2px;
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.11 0 0 0 0 0.17 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] {
+  --bg: #12141d;
+  --band: #171a25;
+  --card: #1b1e2a;
+  --card-2: #212536;
+  --well: #171a25;
+  --line: rgba(243, 240, 232, 0.12);
+  --line-2: rgba(243, 240, 232, 0.24);
+  --text: #f1ede3;
+  --muted: #bcb8c6;
+  --dim: #9a97a8;
+  --ink: #0b0d14;
+  --ink-2: #151824;
+  --btn: #f1ede3;
+  --btn-hover: #ffffff;
+  --btn-active: #e2ddd0;
+  --on-btn: #12141d;
+  --dis-bg: #212536;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body { background-color: var(--bg); background-image: var(--grain); }
+.band, section.band, .facts, footer { background-image: var(--grain); }
+
+/* display type */
+h1, h2, .sec-head h2, .cta h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.022em; }
+h1 { font-size: clamp(46px, 5.2vw + 8px, 92px); line-height: 0.98; }
+h2 { line-height: 1.04; }
+h1 .accent, h2 .accent { font-style: italic; font-weight: 500; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; }
+.fact b { font-family: var(--serif); font-weight: 500; letter-spacing: -0.03em; }
+
+/* buttons: square, ink, offset print shadow */
+.btn { border-radius: var(--r-btn); font-weight: 600; letter-spacing: 0.005em; transition: transform .15s ease, box-shadow .15s ease, background .15s; }
+.btn.primary { box-shadow: var(--print); border: 1.5px solid var(--btn); }
+.btn.primary:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--brand); }
+.btn.primary:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--brand); }
+.btn.secondary { background: transparent; border: 1.5px solid var(--text); }
+.btn.secondary:hover { background: var(--card); box-shadow: 4px 4px 0 var(--line-2); transform: translate(-1px, -1px); }
+.btn.disabled, .btn.disabled:hover { box-shadow: none; transform: none; }
+.icon-btn { border-radius: 2px; }
+
+/* surfaces: thin rules instead of soft cards */
+.tile, .card, .os, .faq details, .hero-stage > *, .tx, .chain, .flow, .step, .term, .cmd {
+  border-radius: var(--radius) !important;
+}
+.flow { background-color: var(--band); background-image: var(--grain); }
+.tx, .chain { box-shadow: 6px 6px 0 var(--line); }
+.tx .pill, .pill { border-radius: 2px; }
+.prompt.on { box-shadow: 4px 4px 0 var(--line); border-radius: 4px; }
+.prompt .pt b { font-family: var(--serif); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* hero: engraved rings behind the live card */
+.hero { position: relative; overflow: hidden; }
+.engrave { position: absolute; z-index: 0; pointer-events: none; color: var(--text); opacity: 0.16; }
+.hero .engrave { right: -140px; top: 40px; width: min(820px, 70vw); }
+:root[data-theme="dark"] .engrave { opacity: 0.2; }
+.hero > .wrap, .hero .hero-copy, .hero .hero-side { position: relative; z-index: 1; }
+
+/* announcement bar and nav on paper */
+.nav { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.2) blur(10px); }
+.nav .brand { font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.primary:hover, .btn.secondary:hover { transform: none; }
+}
+
+/* weights: the serif carries the voice, so keep it book-weight */
+.hero h1, h1 { font-weight: 500; }
+h3, .tile h3, .pillar h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.012em; }
+.eyebrow-pill, .tag, .badge { border-radius: 2px !important; }

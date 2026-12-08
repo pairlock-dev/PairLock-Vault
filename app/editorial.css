@@ -1,0 +1,55 @@
+/* PairLock Vault dashboard, editorial edition (loaded after app.css).
+   Same printed language as the landing page: paper and ink, a serif for headings, square controls,
+   orange as the one accent. Dark stays the default; light via html[data-theme="light"]. */
+
+:root {
+  --bg: #12141d;
+  --bg-2: #171a25;
+  --card: #1a1d29;
+  --card-2: #212536;
+  --line: rgba(241, 237, 227, 0.1);
+  --line-2: rgba(241, 237, 227, 0.2);
+  --text: #f1ede3;
+  --muted: #b5b1bf;
+  --dim: #85829a;
+  --accent: #ff9a45;
+  --ring: color-mix(in srgb, #ff9a45 70%, transparent);
+  --ok: #6fcf97;
+  --warn: #e7b65c;
+  --bad: #f08a8a;
+  --r: 4px;
+  --r-sm: 2px;
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --print: 3px 3px 0 #f6821f;
+}
+:root[data-theme="light"] {
+  --bg: #f3f0e8;
+  --bg-2: #ebe6da;
+  --card: #fbf9f4;
+  --card-2: #f2eee4;
+  --line: rgba(25, 28, 43, 0.13);
+  --line-2: rgba(25, 28, 43, 0.26);
+  --text: #191c2b;
+  --muted: #474a5a;
+  --dim: #6d6f7e;
+  --accent: #b94e06;
+  --ok: #217a4b;
+  --bad: #b42318;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.11 0 0 0 0 0.17 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body { background-color: var(--bg); background-image: var(--grain); }
+h1, h2, .modal h2, .modal h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; }
+h1 { font-size: clamp(26px, 1.4vw + 18px, 34px); }
+h1 .thin { font-style: italic; }
+
+.btn { border-radius: var(--r-sm); }
+.btn.light, .btn.primary { box-shadow: var(--print); }
+.btn.light:hover, .btn.primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #f6821f; }
+.btn.light:active, .btn.primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #f6821f; }
+.btn:disabled, .btn.disabled, .btn[aria-disabled="true"] { box-shadow: none; transform: none; }
+
+.card, .modal, input, select, textarea { border-radius: var(--r) !important; }
+.card { box-shadow: 5px 5px 0 var(--line); }
+.modal { box-shadow: 8px 8px 0 color-mix(in srgb, #f6821f 55%, transparent), 0 30px 80px -30px rgba(0, 0, 0, 0.6); }

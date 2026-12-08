@@ -1,137 +1,237 @@
+<div align="center">
+
 # PairLock Vault
 
-A two-factor ETH vault. Withdrawing needs **your wallet key** and **a one-time secret that only your
-machine holds**. No server, no admin, no upgrade key.
+**Two-factor custody for ETH. A wallet key alone opens nothing.**
 
-> **Status: not deployed, not audited.** The contract is tested (unit, attack, fuzz and invariant tests
-> run in CI) but no third party has reviewed it. Do not put in more than you can afford to lose.
+[![CI](https://github.com/pairlock-dev/PairLock-Vault/actions/workflows/ci.yml/badge.svg)](https://github.com/pairlock-dev/PairLock-Vault/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Solidity 0.8.28](https://img.shields.io/badge/solidity-0.8.28-363636.svg)
+![EVM Cancun](https://img.shields.io/badge/evm-cancun-555.svg)
+![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange.svg)
 
-```
-index.html, main.js   landing page (static)
-app/                  web dashboard: reads the vault over RPC, sends through your browser wallet
-contracts/            Solidity vault + Foundry tests
-cli/                  Rust CLI `pairlock`: makes records and calldata, reads status. Never signs, never sends.
-scripts/              end-to-end tests: CLI on anvil, web/CLI interop, dashboard in headless Chrome
-config.js             brand, network, vault address and links for the website
-```
+</div>
+
+---
+
+PairLock Vault is a non-custodial smart contract that holds ETH behind two independent factors:
+
+1. **Your wallet key**, which signs the transaction, and
+2. **A one-time secret** derived from an encrypted record file that never leaves your machine.
+
+There is no server, no administrator, no upgrade key and no recovery backdoor. The contract, the
+command-line tool and the web dashboard in this repository are everything there is.
+
+> [!WARNING]
+> **Pre-release software.** The contract has not been deployed to a public network and has not been
+> audited by a third party. It is covered by unit, adversarial, fuzz and invariant tests that run on
+> every commit, but tests are not an audit. Do not deposit funds you cannot afford to lose.
+
+## Contents
+
+- [Why PairLock](#why-pairlock)
+- [How it works](#how-it-works)
+- [Security model](#security-model)
+- [Repository layout](#repository-layout)
+- [Quick start](#quick-start)
+- [Command-line tool](#command-line-tool)
+- [Web dashboard](#web-dashboard)
+- [Development](#development)
+- [Releases and verification](#releases-and-verification)
+- [Roadmap](#roadmap)
+- [Security](#security)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Why PairLock
+
+A stolen or phished private key normally means stolen funds. PairLock separates *authorization*
+(your key) from *knowledge* (a secret on your disk), so a compromise of either one alone is not enough
+to move money, and even a compromise of both can only pay the recipient you chose at deposit time.
+
+| | Plain wallet | PairLock Vault |
+|---|---|---|
+| Key stolen | Funds lost | Funds safe: the secret is missing |
+| Record file stolen | n/a | Funds safe: the key (and the password) is missing |
+| Secret seen in a failed or pending transaction | n/a | Harmless: it can only pay your own recipient |
+| Transactions per withdrawal | 1 | 1 |
+| Trusted third parties | none | none |
 
 ## How it works
 
-A **record** holds one random 32-byte **seed**, encrypted with your password (argon2id +
-XChaCha20-Poly1305). From the seed, the client derives a chain of one-time salts and commitments:
+A **record** holds one random 32-byte seed, encrypted with your password using argon2id and
+XChaCha20-Poly1305. From the seed, the client derives a chain of one-time salts and commitments:
 
-```
+```text
 salt_i = keccak256(abi.encode(SALT_TAG, seed, i))
 c_len  = 0
-c_i    = keccak256(abi.encode(COMMIT_TAG, chainId, vault, depositor, recipient, startNonce + i, salt_i, c_{i+1}))
+c_i    = keccak256(abi.encode(COMMIT_TAG, chainId, vault, depositor, recipient,
+                              startNonce + i, salt_i, c_{i+1}))
 ```
 
-1. **Deposit.** `depositAndCommit(c_0)` with ETH, from your own wallet. The record file is saved first.
-2. **Withdraw.** One transaction: `withdraw(salt_i, recipient, amount, c_{i+1}, close)`. The vault checks
-   that the arguments hash to its current commitment, pays `amount` to `recipient` and moves to `c_{i+1}`.
-   `close = true` pays the whole balance and closes the account; the last link always closes.
-3. **Top up.** `deposit(c_i)`: the caller states the current commitment, so ETH never lands in an account
-   that someone else reopened.
+| Step | Call | What the vault checks |
+|---|---|---|
+| Deposit | `depositAndCommit(c_0)` with ETH | No active account for the sender |
+| Withdraw | `withdraw(salt_i, recipient, amount, c_{i+1}, close)` | The arguments hash to the stored commitment |
+| Close | same call with `close = true` | Pays the entire balance; the last link always closes |
+| Top up | `deposit(c_i)` with ETH | The caller names the current commitment |
+| Claim | `claim()` | Pulls a payout that the recipient could not receive |
 
-One record covers every withdrawal of its chain (64 by default), so one offline backup is enough.
+One record covers every withdrawal in its chain (64 by default), so a single offline backup is
+sufficient. Records are plain JSON and are interchangeable between the CLI and the web dashboard.
 
-### Why a leaked secret is harmless
+## Security model
 
-Each commitment fixes, before its salt is ever revealed, **who gets paid** and **which commitment comes
-next**. Only the amount is chosen at withdrawal time. So whoever sees a salt (in the mempool, in a
-transaction that failed, in an old block) and even holds your wallet key can only:
+**Each commitment fixes, before its salt is ever revealed, who gets paid and which commitment comes
+next.** Only the amount is chosen at withdrawal time. Anyone who observes a salt, in the mempool, in a
+reverted transaction or in an old block, and even holds the depositor's key, can at most pay the
+depositor's own recipient and advance the account to the depositor's own next commitment, whose salt
+they do not know.
 
-- pay *your* recipient, and
-- move your account to *your own* next commitment, whose salt they do not know.
+Additional properties:
 
-A stolen key alone cannot withdraw: it lacks the salt. A stolen record alone cannot withdraw: it lacks
-the key (and the password). An attacker with the key *and* the record can withdraw, but only to your
-fixed recipient.
+- **Bounded payouts.** The recipient receives 100,000 gas. If the transfer fails, the amount is
+  credited to `claimable[recipient]` instead of reverting the withdrawal.
+- **No half-completed withdrawals.** The vault refuses to start a payout without enough gas to finish
+  either path (`InsufficientGas`).
+- **Return-data bombs neutralized.** The payout call copies no return data.
+- **Re-entrancy lock** in transient storage (EIP-1153).
+- **Replay protection** across chains, vaults and account reopenings: chain ID, vault address and a
+  persistent nonce are part of every commitment.
+- **Top-ups cannot be redirected.** `deposit` reverts unless the caller names the current commitment.
+- **Solvency invariant.** `address(vault).balance == totalLocked == Σ balances + Σ claimable`, checked
+  by the invariant suite after every random action sequence.
 
-The design was changed to this after an internal review found that the earlier two-step design
-(announce an intent, then reveal the salt) leaked usable salts whenever a reveal failed or landed after
-its window. Each scenario from that review is now a regression test in `contracts/test/Vault.t.sol`
-(`test_Attack_*`), and the invariant suite has an attacker that replays every revealed salt.
+**Design history.** An earlier two-step design (announce an intent, then reveal the salt) was replaced
+after an internal review showed that a reveal which failed or landed late exposed a reusable salt.
+Every scenario from that review is now a regression test (`test_Attack_*` in
+[`contracts/test/Vault.t.sol`](contracts/test/Vault.t.sol)), and the invariant suite includes an
+attacker that replays every salt ever revealed.
 
-### Payouts
+**Out of scope.** Malware that controls your machine while you enter your password, loss of the record
+file together with all backups (funds become unrecoverable by design), and bugs in your wallet.
 
-The recipient gets 100,000 gas. If its call fails, the amount is credited to `claimable[recipient]`
-and it calls `claim()` later. The vault refuses withdrawals sent with too little gas to finish either
-way (`InsufficientGas`), so a hostile recipient cannot make a withdrawal half-fail.
+## Repository layout
 
-## Contracts
-
+```text
+contracts/            Solidity vault, Foundry tests and deployment script
+cli/                  `pairlock` command-line tool (Rust): records, calldata, read-only status
+app/                  Web dashboard (static ES modules, no framework)
+index.html, main.js   Project website
+config.js             Network, vault address and links used by the website
+scripts/              End-to-end tests: CLI on anvil, web/CLI interop, dashboard in headless Chrome
+.github/workflows/    CI and tagged releases
 ```
+
+## Quick start
+
+Requirements: [Foundry](https://book.getfoundry.sh/), [Rust](https://rustup.rs/) (stable),
+Node.js 22+ and Python 3 (for a static file server).
+
+```bash
+git clone --recurse-submodules https://github.com/pairlock-dev/PairLock-Vault.git
+cd PairLock-Vault
+
+# 1. Start a local chain
+anvil
+
+# 2. Deploy (anvil test key 0; never use it anywhere else)
 cd contracts
-forge test                     # 25 tests + 4 invariants
-forge script script/Deploy.s.sol --rpc-url <rpc> --broadcast --ledger
+forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast \
+  --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+cd ..
+
+# 3. Serve the site and open http://127.0.0.1:5173/app/
+python3 -m http.server 5173
 ```
 
-Solidity 0.8.28, EVM `cancun` (the re-entrancy lock uses transient storage). `forge-std` is a git
-submodule: clone with `--recurse-submodules`, or run `git submodule update --init`.
+The first deployment from anvil's account 0 lands at the address already configured in
+[`config.js`](config.js).
 
-## CLI
+## Command-line tool
 
-```
-cd cli && cargo build --release           # binary: target/release/pairlock
+The CLI never signs and never broadcasts. It writes records, prints calldata for any signer
+(cast, viem, ethers, a hardware wallet) and makes read-only RPC calls.
+
+```bash
+cd cli && cargo build --release      # binary at target/release/pairlock
+
 pairlock init
-pairlock commit --vault 0xVAULT --depositor 0xYOU --rpc $RPC_URL          # writes .pairlock/records/<you>-n0.json
+pairlock commit --vault 0xVAULT --depositor 0xYOU --rpc "$RPC_URL"
 cast send 0xVAULT "depositAndCommit(bytes32)" <commitment> --value 1ether --ledger
-pairlock status --record .pairlock/records/<file> --rpc $RPC_URL
-pairlock encode-withdraw --record <file> --amount 0.5ether --rpc $RPC_URL  # one calldata
-pairlock encode-withdraw --record <file> --close --rpc $RPC_URL
-pairlock top-up --record <file> --rpc $RPC_URL
+
+pairlock status          --record .pairlock/records/<file>.json --rpc "$RPC_URL"
+pairlock encode-withdraw --record <file> --amount 0.5ether      --rpc "$RPC_URL"
+pairlock encode-withdraw --record <file> --close                --rpc "$RPC_URL"
+pairlock top-up          --record <file>                        --rpc "$RPC_URL"
 ```
 
-Without `--rpc`, `encode-withdraw` and `top-up` work offline with `--nonce`. The password can come from
-`PAIRLOCK_PASSWORD`; the folder from `PAIRLOCK_DIR`.
+| Variable | Purpose |
+|---|---|
+| `RPC_URL` | Default for `--rpc` |
+| `VAULT` | Default for `--vault` |
+| `PAIRLOCK_DIR` | Records folder (default `.pairlock`) |
+| `PAIRLOCK_PASSWORD` | Record password, for scripted use |
 
-Prebuilt binaries: pushing a `v*` tag runs `.github/workflows/release.yml`, which builds Linux, Windows
-and macOS (Apple silicon and Intel), publishes `SHA256SUMS` and build provenance. Check a download with
-`sha256sum -c SHA256SUMS --ignore-missing` and `gh attestation verify <file> --repo pairlock-dev/PairLock-Vault`.
+`encode-withdraw` and `top-up` also work fully offline with `--nonce` instead of `--rpc`.
 
 ## Web dashboard
 
-Static files, no build step to run them (`app/vendor/crypto.js` is a committed esbuild bundle of
-`@noble/hashes` and `@noble/ciphers`; `npm run build:vendor` rebuilds it and CI checks it matches).
-Records made in the browser and by the CLI are the same format and interchangeable.
+The dashboard in [`app/`](app) is a set of static files with no build step. It reads the vault over
+JSON-RPC and sends transactions through any EIP-1193 browser wallet.
 
-Every transaction is simulated with `eth_estimateGas` before your wallet is asked to sign, so a
-transaction that would fail is never broadcast.
+- Records are created and encrypted in the browser and downloaded **before** the deposit is sent.
+- Every transaction is simulated with `eth_estimateGas` first; a call that would revert is never
+  broadcast.
+- A strict Content Security Policy allows no third-party scripts.
+- Cryptography comes from the widely used [`@noble`](https://paulmillr.com/noble/) libraries, vendored as
+  a reproducible bundle (`npm run build:vendor`; CI verifies it byte for byte).
 
-## Run locally
+## Development
 
-```
-anvil                                                    # in one terminal
-cd contracts && forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast \
-  --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80   # anvil test key 0
-python -m http.server 5173                               # from the repo root, then open /app/
-```
-
-The first deployment from anvil's account 0 lands at the address already in `config.js`.
-
-## Tests
-
-```
-cd contracts && forge test
+```bash
+cd contracts && forge test           # 25 tests + 4 invariants
 cd cli && cargo test
-bash scripts/e2e.sh          # CLI against a fresh anvil (port 8546)
-node scripts/interop.mjs     # web and CLI records/calldata identical, hash equals Solidity's
-node scripts/web-e2e.mjs     # dashboard in headless Chrome (CHROME=path), fresh anvil on 8545
+npm ci
+bash scripts/e2e.sh                  # CLI against a fresh anvil (port 8546)
+node scripts/interop.mjs             # web and CLI agree; hashes match Solidity's abi.encode
+node scripts/web-e2e.mjs             # dashboard in headless Chrome (set CHROME if needed)
 ```
 
-The scripts use anvil's well-known public test keys. Never use those keys anywhere else.
+CI runs all of the above, plus `forge fmt --check` and `cargo fmt --check`, on every push and pull
+request. The scripts use anvil's publicly known test keys; never use those keys with real funds.
 
-## Not built yet
+## Releases and verification
 
-- Mainnet / testnet deployment (needs the deployer's own key and a chosen network).
-- Desktop app and WalletConnect (WalletConnect needs a project id from its operator).
-- Prebuilt CLI binaries (published on the first `v*` tag).
+Pushing a tag such as `v0.1.0` runs [`release.yml`](.github/workflows/release.yml), which builds the
+CLI for Linux (x86_64), Windows (x86_64) and macOS (Apple silicon and Intel), publishes a
+`SHA256SUMS` file and attaches signed build provenance. Verify a download with:
 
-## Mirrors
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify pairlock-linux-x86_64 --repo pairlock-dev/PairLock-Vault
+```
 
-GitHub is the source of truth. A GitLab mirror can be created with GitLab's *Import project → GitHub*.
+## Roadmap
+
+- [x] Vault contract with commitment chains, adversarial and invariant test suites
+- [x] Command-line tool and web dashboard sharing one record format
+- [x] CI and reproducible, attested CLI releases
+- [ ] Independent security audit
+- [ ] Public testnet deployment, then mainnet
+- [ ] Desktop application with WalletConnect signing
+
+## Security
+
+Please do not open public issues for vulnerabilities. Report them privately through
+[GitHub Security Advisories](https://github.com/pairlock-dev/PairLock-Vault/security/advisories/new).
+See [SECURITY.md](SECURITY.md) for scope and response targets.
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development
+workflow and the checks a pull request must pass.
 
 ## License
 
-MIT, see `LICENSE`.
+Released under the [MIT License](LICENSE). Copyright © 2026 PairLock Vault contributors.

@@ -212,7 +212,7 @@ async function ensureChain() {
     if (e.code !== 4902) throw e;
     await eth().request({ method: "wallet_addEthereumChain", params: [{
       chainId: hex, chainName: NET.name, rpcUrls: [NET.rpc],
-      nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+      nativeCurrency: { name: NET.symbol || "Ether", symbol: NET.symbol || "ETH", decimals: 18 },
       blockExplorerUrls: NET.explorer ? [NET.explorer] : undefined,
     }] });
   }

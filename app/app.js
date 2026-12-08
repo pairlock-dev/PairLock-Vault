@@ -9,6 +9,17 @@ $$("[data-brand]").forEach((e) => (e.textContent = C.brand));
 $$("[data-cfg-text]").forEach((e) => (e.textContent = C[e.dataset.cfgText]));
 $$("[data-cfg-href]").forEach((e) => (e.href = C[e.dataset.cfgHref]));
 $("#vault-short").textContent = short(C.vault);
+
+// Network picker: every network the vault is live on. Switching reloads the app on that network.
+{
+  const sel = $("#chain-sel"), live = C.live || [C.network];
+  sel.innerHTML = live.map((n) => `<option value="${n.key || ""}"${n === C.network ? " selected" : ""}>${n.name}${n.testnet ? " (testnet)" : ""}</option>`).join("");
+  sel.disabled = live.length < 2;
+  sel.addEventListener("change", () => {
+    try { localStorage.setItem("pairlock.chain", sel.value); } catch {}
+    const u = new URL(location.href); u.searchParams.delete("chain"); location.href = u.toString();
+  });
+}
 $("#net-name").textContent = V.NET.name;
 if (!C.x) $("#x-link")?.remove();
 $$(".meta [data-cfg-text='chainName']").forEach((e) => (e.textContent = V.NET.name));

@@ -41,12 +41,16 @@
   if (!C.token) $("#ca-wrap").remove();
   if (!C.buyUrl) $$(".buy").forEach((b) => b.remove());
   if (!C.x) $$('[data-cfg-href="x"]').forEach((b) => b.remove());
-  $("#chain-target").textContent = C.deployed ? C.chainName : `${C.chainName} (not deployed yet)`;
+  // Networks: live ones link straight into the app on that chain; the rest can be deployed from deploy/.
+  const nets = C.networks || [];
+  $("#nets-live").innerHTML = (C.live || []).map((n) => `<a href="app/?chain=${n.key}">${n.name}</a>`).join("") || "<span>none yet</span>";
+  $("#nets-ready").innerHTML = nets.filter((n) => !(C.live || []).includes(n)).map((n) => `<span>${n.name}</span>`).join("") + `<a href="deploy/">any EVM chain →</a>`;
   $("#vault-link").href = C.deployed ? C.explorer + C.vault : C.github + "/blob/main/contracts/src/Vault.sol";
   // Hero dateline: plain facts, not a slogan.
-  $("#dl-net").textContent = C.deployed ? C.chainName : `${C.chainName}, not deployed yet`;
-  if (C.deployed) { $("#dl-addr").textContent = short(C.vault); $("#dl-addr").href = C.explorer + C.vault; }
-  else $("#dl-addr").remove();
+  $("#dl-net").textContent = "Multi-chain";
+  $("#dl-addr").textContent = C.deployed ? `live on ${C.chainName}` : "not deployed yet";
+  $("#dl-addr").href = C.deployed ? `app/?chain=${C.live[0].key}` : "deploy/";
+  $("#dl-addr").removeAttribute("target");
   $("#announce-net").textContent = C.deployed ? `Live on ${C.chainName}` : `Not deployed on ${C.chainName} yet`;
   $("#announce-link").href = C.github + "/blob/main/contracts/src/Vault.sol";
 
@@ -295,7 +299,7 @@
     ["What about quantum computers?", "Vault withdrawals already need a keccak256 preimage (the salt) on top of your key. Hash functions are expected to hold up against known quantum attacks; no system can promise more than that."],
     ["Is the contract audited?", `${C.audit}. The contract has unit, attack, fuzz and invariant tests that run in CI, and the source is public, but no third party has audited it yet. Start with small amounts.`],
     ["Which networks are supported?", C.deployed
-      ? `The vault is live on ${C.chainName} at ${short(C.vault)}. Any EVM chain with the Cancun upgrade can run its own copy.`
+      ? `Any EVM chain with the Cancun upgrade. It is live on ${(C.live || []).map((n) => n.name).join(", ")}, and deploy/ puts it on any other listed chain at the same address, ${short(C.create2)}, from your own wallet.`
       : `None in production yet: ${C.chainName} is the planned network. Any EVM chain with the Cancun upgrade can run its own copy of the contract.`],
 
   ];

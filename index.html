@@ -71,11 +71,10 @@
             <a class="btn primary lg" href="app/">Open the app <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             <a class="btn secondary lg" data-cfg-href="github" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg>Read the contract</a>
           </div>
-          <ul class="chains reveal">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span id="chain-target"></span></li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Any EVM chain (Cancun)</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Local anvil</li>
-          </ul>
+          <dl class="netlist reveal">
+            <dt>Live</dt><dd id="nets-live"></dd>
+            <dt>Ready to deploy</dt><dd id="nets-ready"></dd>
+          </dl>
         </div>
 
         <div class="hero-side reveal">

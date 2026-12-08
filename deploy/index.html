@@ -3,37 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <title>Deploy the PairLock Vault contract</title>
   <link rel="icon" href="../favicon.svg">
   <style>
     :root { color-scheme: light dark; --o: #c4550a; --line: rgba(127,127,127,.28); --muted: #6b7280; }
-    body { font: 15px/1.55 Inter, system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; }
-    h1 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 6px; }
-    p.lead { color: var(--muted); margin: 0 0 28px; }
+    body { font: 15px/1.55 Inter, system-ui, sans-serif; max-width: 680px; margin: 48px auto; padding: 0 20px; }
+    h1 { font: 500 34px/1.1 Newsreader, Georgia, serif; letter-spacing: -.02em; margin: 0 0 8px; }
+    p.lead { color: var(--muted); margin: 0 0 24px; }
     ol { padding: 0; list-style: none; display: grid; gap: 12px; }
-    li { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
-    li b { display: block; margin-bottom: 6px; }
-    button { font: inherit; font-weight: 650; padding: 10px 16px; border-radius: 9px; border: 0; background: var(--o); color: #fff; cursor: pointer; }
-    button:disabled { opacity: .45; cursor: default; }
-    code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+    li { border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; }
+    li b { display: block; margin-bottom: 8px; }
+    select { font: inherit; padding: 9px 12px; border-radius: 2px; border: 1px solid var(--line); background: transparent; color: inherit; min-width: 280px; }
+    button { font: inherit; font-weight: 650; padding: 10px 16px; border-radius: 2px; border: 0; background: var(--o); color: #fff; cursor: pointer; box-shadow: 3px 3px 0 rgba(127,127,127,.35); }
+    button:disabled { opacity: .45; cursor: default; box-shadow: none; }
+    code, .mono, pre { font-family: ui-monospace, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+    pre { white-space: pre-wrap; background: rgba(127,127,127,.12); padding: 10px 12px; border-radius: 2px; margin: 8px 0 0; }
     .st { margin-top: 8px; color: var(--muted); }
     .ok { color: #15803d; } .bad { color: #b91c1c; }
-    .warn { border-left: 3px solid var(--o); padding: 10px 14px; background: rgba(246,130,31,.08); border-radius: 6px; margin-bottom: 20px; }
+    .warn { border-left: 3px solid var(--o); padding: 10px 14px; background: rgba(246,130,31,.08); border-radius: 2px; margin: 0 0 16px; }
+    .main-warn { border-left-color: #b91c1c; background: rgba(185,28,28,.08); }
+    label.ck { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
     a { color: var(--o); }
   </style>
 </head>
 <body>
   <h1>Deploy the PairLock Vault contract</h1>
-  <p class="lead">One transaction from your own wallet on <b id="net-name"></b>. This page never sees a private key: your wallet signs the contract creation.</p>
-  <div class="warn">Testnet only. The contract is not audited. Testnet ETH has no value: get some from the <a id="faucet" target="_blank" rel="noopener">faucet</a>.</div>
-  <p class="warn">Already added <b>Robinhood Chain Testnet</b> to your wallet before? Set its RPC URL to <code>https://pairlockvault.com/rpc/testnet</code> (wallet → Networks → Robinhood Chain Testnet → Edit), or remove the network and press Connect again.</p>
+  <p class="lead">One transaction from your own wallet, on any listed chain. The vault lands at the same address everywhere: <code id="addr"></code>. This page never sees a private key.</p>
   <ol>
-    <li><b>1. Connect wallet</b><button id="connect">Connect</button><div class="st" id="st-connect"></div></li>
-    <li><b>2. Deploy</b><button id="deploy" disabled>Deploy contract</button><div class="st" id="st-deploy"></div></li>
-    <li><b>3. Verify</b><div class="st" id="st-verify">The deployed code is compared byte for byte with the build of commit <code id="commit"></code>.</div></li>
+    <li><b>1. Network</b><select id="net"></select>
+      <div class="st" id="st-net"></div>
+      <div class="warn main-warn" id="main-warn" hidden>This is a mainnet: real funds. The contract is not audited.
+        <label class="ck"><input type="checkbox" id="main-ok"> I understand and deploy anyway.</label></div>
+    </li>
+    <li><b>2. Connect wallet</b><button id="connect">Connect</button><div class="st" id="st-connect"></div></li>
+    <li><b>3. Deploy</b><button id="deploy" disabled>Deploy contract</button><div class="st" id="st-deploy"></div></li>
+    <li><b>4. Verify</b><div class="st" id="st-verify">The deployed code is compared byte for byte with the build of commit <code id="commit"></code>.</div></li>
   </ol>
+  <script src="../config.js"></script>
   <script type="module" src="deploy.js"></script>
 </body>
 </html>

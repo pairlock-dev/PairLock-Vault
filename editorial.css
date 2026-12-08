@@ -109,3 +109,10 @@ h3, .tile h3, .pillar h3 { font-family: var(--serif); font-weight: 600; letter-s
 .dateline::before { content: ""; width: 36px; height: 1.5px; background: var(--text); }
 .dateline a { color: var(--accent); text-transform: none; letter-spacing: 0; border-bottom: 1px solid currentColor; }
 .dateline span + a::before { content: "·"; color: var(--dim); margin-right: 14px; }
+
+/* hero network list */
+.netlist { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 30px 0 0; font-size: 14px; max-width: 620px; }
+.netlist dt { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding-top: 3px; }
+.netlist dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
+.netlist dd a { color: var(--text); font-weight: 600; border-bottom: 1.5px solid var(--brand); }
+.netlist dd a[href="deploy/"] { color: var(--accent); border: 0; font-weight: 500; }

@@ -23,7 +23,7 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, name: pairlock-linux-x86_64, bin: pairlock }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, name: pairlock-windows-x86_64.exe, bin: pairlock.exe }
-          - { os: macos-15, target: aarch64-apple-darwin, name: pairlock-macos-arm64, bin: pairlock }
+          - { os: macos-15-intel, target: aarch64-apple-darwin, name: pairlock-macos-arm64, bin: pairlock }
           - { os: macos-15-intel, target: x86_64-apple-darwin, name: pairlock-macos-x86_64, bin: pairlock }
     steps:
       - uses: actions/checkout@v5
@@ -63,7 +63,7 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, name: windows-x64, target: x86_64-pc-windows-msvc, bundles: "nsis,msi" }
-          - { os: macos-15, name: macos-apple-silicon, target: aarch64-apple-darwin, bundles: dmg }
+          - { os: macos-15-intel, name: macos-apple-silicon, target: aarch64-apple-darwin, bundles: dmg }
           - { os: macos-15-intel, name: macos-intel, target: x86_64-apple-darwin, bundles: dmg }
           - { os: ubuntu-22.04, name: linux-x86_64, target: x86_64-unknown-linux-gnu, bundles: "appimage,deb" }
     steps:

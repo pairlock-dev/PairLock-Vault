@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://rpc.testnet.chain.robinhood.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <title>Deploy the PairLock Vault contract</title>
   <link rel="icon" href="../favicon.svg">
@@ -28,6 +28,7 @@
   <h1>Deploy the PairLock Vault contract</h1>
   <p class="lead">One transaction from your own wallet on <b id="net-name"></b>. This page never sees a private key: your wallet signs the contract creation.</p>
   <div class="warn">Testnet only. The contract is not audited. Testnet ETH has no value: get some from the <a id="faucet" target="_blank" rel="noopener">faucet</a>.</div>
+  <p class="warn">Already added <b>Robinhood Chain Testnet</b> to your wallet before? Set its RPC URL to <code>https://pairlockvault.com/rpc/testnet</code> (wallet → Networks → Robinhood Chain Testnet → Edit), or remove the network and press Connect again.</p>
   <ol>
     <li><b>1. Connect wallet</b><button id="connect">Connect</button><div class="st" id="st-connect"></div></li>
     <li><b>2. Deploy</b><button id="deploy" disabled>Deploy contract</button><div class="st" id="st-deploy"></div></li>

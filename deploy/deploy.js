@@ -4,7 +4,8 @@ import { INIT_CODE, RUNTIME_CODE, SOURCE_COMMIT } from "./bytecode.js";
 const NET = {
   name: "Robinhood Chain Testnet",
   chainId: 46630,
-  rpc: "https://rpc.testnet.chain.robinhood.com/rpc",
+  // Relay on this site: the robinhood.com RPC domain is blocked by some ISPs (and wallets need a reachable RPC too).
+  rpc: "https://pairlockvault.com/rpc/testnet",
   explorer: "https://explorer.testnet.chain.robinhood.com",
   faucet: "https://faucet.testnet.chain.robinhood.com",
 };

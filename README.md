@@ -9,6 +9,9 @@
 ![Solidity 0.8.28](https://img.shields.io/badge/solidity-0.8.28-363636.svg)
 ![EVM Cancun](https://img.shields.io/badge/evm-cancun-555.svg)
 ![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange.svg)
+[![npm](https://img.shields.io/npm/v/pairlock-vault.svg?label=npm)](https://www.npmjs.com/package/pairlock-vault)
+
+[GitHub](https://github.com/pairlock-dev/PairLock-Vault) · [GitLab mirror](https://gitlab.com/pairlock-vault-group/PairLock-Vault) · [npm SDK](https://www.npmjs.com/package/pairlock-vault)
 
 </div>
 

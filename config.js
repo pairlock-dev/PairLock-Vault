@@ -7,6 +7,8 @@ window.SITE = {
   folder: ".pairlock",           // local records folder
   repo: "pairlock-dev/PairLock-Vault",
   github: "https://github.com/pairlock-dev/PairLock-Vault",
+  gitlab: "https://gitlab.com/pairlock-vault-group/PairLock-Vault", // mirror
+  npm: "https://www.npmjs.com/package/pairlock-vault",            // JavaScript SDK
   x: "",                         // e.g. "https://x.com/handle"; the X icon is hidden while empty
 
   // Marketing target network (landing page). `deployed` must stay false until the vault is really live

@@ -6,11 +6,15 @@
     "build:vendor": "esbuild app/src/crypto-entry.js --bundle --format=esm --minify --outfile=app/vendor/crypto.js",
     "test:interop": "node scripts/interop.mjs",
     "test:web": "node scripts/web-e2e.mjs",
-    "test:e2e": "bash scripts/e2e.sh"
+    "test:e2e": "bash scripts/e2e.sh",
+    "desktop:stage": "node desktop/stage.mjs",
+    "desktop:dev": "node desktop/stage.mjs && cd desktop && tauri dev",
+    "desktop:build": "node desktop/stage.mjs && cd desktop && tauri build"
   },
   "devDependencies": {
     "@noble/ciphers": "^2.4.0",
     "@noble/hashes": "^2.5.0",
+    "@tauri-apps/cli": "^2.13.0",
     "esbuild": "^0.28.2"
   },
   "description": "PairLock Vault: two-factor ETH vault. Landing page and web dashboard (static), contract tests, CLI.",

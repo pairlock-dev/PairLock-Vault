@@ -11,6 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const VAULT = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 globalThis.window = { SITE: { vault: VAULT, network: { chainId: 31337, rpc: "", name: "t", deployBlock: 0 } } };
 const V = await import(pathToFileURL(join(root, "app/chain.js")).href);
+const SDK = await import(pathToFileURL(join(root, "sdk/src/index.js")).href);
 let CLI = join(root, "cli/target/release/pairlock");
 if (!existsSync(CLI)) CLI += ".exe";
 const dir = mkdtempSync(join(tmpdir(), "interop-"));
@@ -66,6 +67,18 @@ const v1 = join(dir, "v1.json");
 writeFileSync(v1, JSON.stringify({ ...webRec, version: 1 }));
 ok(fails(["status", "--record", v1, "--rpc", "http://127.0.0.1:1"]) && (() => { try { V.parseRecord(readFileSync(v1, "utf8")); return false; } catch (e) { return /version 1/.test(e.message); } })(),
   "both refuse old version 1 records with a clear message");
+
+// 3. npm SDK <-> CLI <-> web
+const sdkLinks = await SDK.openRecord(readFileSync(cliPath, "utf8"), PW);
+ok(JSON.stringify(sdkLinks) === JSON.stringify(links), "SDK opens a CLI record and derives the same chain as the web");
+const { record: sdkRec, links: sl } = await SDK.createRecord({ chainId: 31337, vault: VAULT, depositor: DEP, recipient: RCP, startNonce: 0, length: 3, password: PW });
+const sdkPath = join(dir, "sdk.json");
+writeFileSync(sdkPath, JSON.stringify(sdkRec, null, 2));
+const enc3 = cli(["encode-withdraw", "--record", sdkPath, "--nonce", "0", "--amount", "1"]);
+const plan = SDK.planWithdraw(sdkRec, sl, { active: true, balance: 10n, nonce: 0, commitment: sl.commits[0], claimable: 0n }, { amount: 1n });
+ok(enc3.match(/data: (0x[0-9a-f]+)/)[1] === plan.data, "CLI and SDK produce identical withdraw calldata for an SDK record");
+const webOpened = await V.openRecord(V.parseRecord(JSON.stringify(sdkRec)), PW);
+ok(JSON.stringify(webOpened) === JSON.stringify(sl), "web opens an SDK record");
 
 rmSync(dir, { recursive: true, force: true });
 console.log(`INTEROP OK (${n} checks)`);

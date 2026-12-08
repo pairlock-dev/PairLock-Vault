@@ -233,11 +233,34 @@ await click("#w-go");
 await waitFor(`!document.querySelector('#m-withdraw').open`, "early close", 90000);
 ok((await balanceOf(RCP)) - b3 === 300000000000000000n, "early close at link 1 paid the whole 0.3 ETH");
 
+// ---- external signer (hardware wallet / cast): the app shows the tx, the user sends it, the app detects it
+await click("#connect"); // disconnect the browser wallet
+await waitFor(`document.querySelector('#connect').textContent === 'Connect wallet'`, "disconnect");
+await click("#connect");
+await waitFor(`document.querySelector('#m-connect').open`, "connect dialog");
+await val("#cn-addr", DEP); await click("#cn-ext");
+await waitFor(`document.querySelector('#connect').textContent.includes('external')`, "external signer connected");
+ok(true, "connected as an external signer");
+sent = await sentCount();
+await click('[data-open="deposit"]');
+await val("#d-amt", "0.2"); await val("#d-rcp", RCP); await val("#d-len", "8"); await val("#d-pw", PW); await val("#d-pw2", PW);
+await click("#d-go");
+await waitFor(`document.querySelector('#m-sign').open`, "sign dialog", 90000);
+ok((await dl(2))?.name === "70997970-n4.json", "external deposit: record saved before the transaction is shown");
+const extData = await ev(`document.querySelector('#s-data').value`);
+ok((await ev(`document.querySelector('#s-cast').value`)).includes("--value 200000000000000000"), "sign dialog shows a ready cast command with the value");
+execFileSync("cast", ["send", VAULT, extData, "--value", "200000000000000000", "--private-key", DEP_KEY, "--rpc-url", RPC], { stdio: "pipe" });
+await waitFor(`!document.querySelector('#m-sign').open && !document.querySelector('#m-deposit').open`, "external tx detected", 60000);
+ok((await sentCount()) === sent, "nothing went through the browser wallet in external mode");
+await waitFor(`document.querySelector('#acc-bal').textContent === '0.2'`, "external deposit balance");
+ok(true, "the app detected the externally sent deposit on chain");
+await click("#connect"); // forget the external address again
+
 // ---- events list and page health
 await ev(`document.querySelector('[data-l=events]').click()`);
-// Deposited, Withdrawn, ToppedUp, Withdrawn, Withdrawn+Closed, Deposited, Withdrawn+Closed
-await waitFor(`document.querySelectorAll('#rows .r:not(.head)').length >= 9`, "all 9 events listed", 15000);
-ok(true, "events tab lists every on-chain event (9)");
+// Deposited, Withdrawn, ToppedUp, Withdrawn, Withdrawn+Closed, Deposited, Withdrawn+Closed, Deposited
+await waitFor(`document.querySelectorAll('#rows .r:not(.head)').length >= 10`, "all 10 events listed", 15000);
+ok(true, "events tab lists every on-chain event (10)");
 ok(pageErrors.length === 0, "no page exceptions or CSP violations" + (pageErrors.length ? ": " + pageErrors.join(" | ") : ""));
 console.log(`WEB E2E OK (${n} checks)`);
 finish(0);

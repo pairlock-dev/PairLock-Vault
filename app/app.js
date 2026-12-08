@@ -68,20 +68,83 @@ setInterval(poll, 3000);
 
 /* ---------- wallet ---------- */
 const connectBtn = $("#connect");
-const setMe = (a) => {
+const EXT_KEY = "pairlock.external";
+const setMe = (a, how = V.signerMode()) => {
   me = a ? lc(a) : null;
-  connectBtn.textContent = me ? short(me) : "Connect wallet";
+  V.setSignerMode(how);
+  connectBtn.textContent = me ? short(me) + (how === "external" ? " · external" : "") : "Connect wallet";
   if (me && !sel) sel = me;
   poll();
 };
-connectBtn.addEventListener("click", async () => {
-  if (me) { setMe(null); toast("Disconnected in this page. Your wallet stays connected to the site."); return; }
-  try { const a = await V.connect(); sel = a; setMe(a); toast("Wallet connected"); }
-  catch (e) { toast(V.explainRevert(e), 4000); }
+connectBtn.addEventListener("click", () => {
+  if (me) {
+    if (V.signerMode() === "external") try { localStorage.removeItem(EXT_KEY); } catch {}
+    setMe(null); toast("Disconnected in this page."); return;
+  }
+  $("#cn-injected").hidden = !V.eth();
+  $("#cn-err").textContent = "";
+  $("#m-connect").showModal();
 });
-if (V.eth()) {
-  V.eth().request({ method: "eth_accounts" }).then((a) => a[0] && setMe(a[0])).catch(() => {});
-  V.eth().on?.("accountsChanged", (a) => setMe(a[0] || null));
+$("#cn-injected").addEventListener("click", async () => {
+  try { const a = await V.connect(); sel = a; setMe(a, "injected"); $("#m-connect").close(); toast("Wallet connected"); }
+  catch (e) { $("#cn-err").textContent = V.explainRevert(e); }
+});
+$("#cn-ext").addEventListener("click", () => {
+  const a = $("#cn-addr").value.trim();
+  if (!isAddr(a)) { $("#cn-err").textContent = "Enter the 0x address you will send from."; return; }
+  try { localStorage.setItem(EXT_KEY, lc(a)); } catch {}
+  sel = lc(a); setMe(a, "external"); $("#m-connect").close();
+  toast("External signer: transactions will be shown for you to send.", 4000);
+});
+let savedExt = null;
+try { savedExt = localStorage.getItem(EXT_KEY); } catch {}
+if (savedExt && isAddr(savedExt)) setMe(savedExt, "external");
+else if (V.eth()) {
+  V.eth().request({ method: "eth_accounts" }).then((a) => a[0] && setMe(a[0], "injected")).catch(() => {});
+  V.eth().on?.("accountsChanged", (a) => { if (V.signerMode() === "injected") setMe(a[0] || null, "injected"); });
+}
+
+/* external signer: show the simulated transaction, detect it on chain */
+const fmtValue = (v) => (v ? `${fmtEth(v)} ETH (${v} wei)` : "0");
+V.setExternalSigner(({ tx, gas, startBlock }) => new Promise((resolve, reject) => {
+  const dlg = $("#m-sign"), prog = $("#s-prog"), err = $("#s-err"), hashIn = $("#s-hash");
+  const value = BigInt(tx.value);
+  $("#s-from").textContent = V.checksum(tx.from);
+  $("#s-to").value = V.checksum(tx.to);
+  $("#s-value").value = fmtValue(value);
+  $("#s-data").value = tx.data;
+  $("#s-gas").value = gas.toString();
+  $("#s-cast").value = `cast send ${V.checksum(tx.to)} ${tx.data}` + (value ? ` --value ${value}` : "") + ` --gas-limit ${gas} --from ${V.checksum(tx.from)} --rpc-url ${V.NET.rpc}`;
+  err.textContent = ""; hashIn.value = ""; prog.textContent = "Waiting for the transaction on chain…";
+  let done = false;
+  const finish = (fn, v) => { if (done) return; done = true; dlg.removeEventListener("close", onClose); if (dlg.open) dlg.close(); fn(v); };
+  const onClose = () => finish(reject, new Error("Closed. This app sent nothing; if you already sent it, it will still show up here."));
+  dlg.addEventListener("close", onClose);
+  hashIn.oninput = () => {
+    const h = hashIn.value.trim();
+    if (/^0x[0-9a-fA-F]{64}$/.test(h)) finish(resolve, h);
+    else if (h) err.textContent = "A transaction hash is 0x and 64 hex characters.";
+  };
+  V.watchFor(tx.from, tx.data, startBlock, () => done).then((h) => h && finish(resolve, h)).catch((e) => { err.textContent = e.message; });
+  dlg.showModal();
+}));
+$("#s-copy-data").addEventListener("click", () => copyText($("#s-data").value, "Data copied"));
+$("#s-copy-cast").addEventListener("click", () => copyText($("#s-cast").value, "Command copied"));
+function copyText(t, msg) {
+  (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => toast(msg), () => toast("Select the text and copy it"));
+}
+
+/* desktop app: external links open in the system browser */
+if (window.__TAURI__) {
+  document.documentElement.classList.add("desktop");
+  const home = $(".brand"); if (home) home.href = C.github;
+  $$('a[href^="../#"]').forEach((a) => (a.href = C.github + "#how-it-works"));
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || !/^https?:/.test(a.href) || a.href.startsWith(location.origin)) return;
+    e.preventDefault();
+    window.__TAURI__.opener?.openUrl(a.href).catch(() => {});
+  });
 }
 const needWallet = () => { if (!me) throw new Error("Connect your wallet first."); };
 
@@ -261,7 +324,7 @@ $("#d-go").addEventListener("click", async () => {
     prog.textContent = "Generating the secret seed and encrypting the record (argon2id, a few seconds)…";
     const { record } = await V.makeRecord({ dep: me, rcp, nonce: st.nonce, pw, length });
     const name = V.recordName(me, st.nonce);
-    V.download(record, name);
+    await V.download(record, name);
     prog.textContent = "Record downloaded. Confirm the deposit in your wallet…";
     await V.send(me, V.calldata("depositAndCommit(bytes32)", record.commitment), amount, (h) => (prog.textContent = "Sent " + short(h) + ". Waiting for the block…"));
     $("#m-deposit").close(); $("#d-pw").value = $("#d-pw2").value = "";

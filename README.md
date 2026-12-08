@@ -36,6 +36,8 @@ command-line tool and the web dashboard in this repository are everything there 
 - [Quick start](#quick-start)
 - [Command-line tool](#command-line-tool)
 - [Web dashboard](#web-dashboard)
+- [Desktop app](#desktop-app)
+- [JavaScript SDK](#javascript-sdk)
 - [Development](#development)
 - [Releases and verification](#releases-and-verification)
 - [Roadmap](#roadmap)
@@ -115,6 +117,8 @@ file together with all backups (funds become unrecoverable by design), and bugs 
 
 ```text
 contracts/            Solidity vault, Foundry tests and deployment script
+desktop/              Desktop app (Tauri): the dashboard with native record saving
+sdk/                  `pairlock-vault` npm package: records, calldata, status decoding
 cli/                  `pairlock` command-line tool (Rust): records, calldata, read-only status
 app/                  Web dashboard (static ES modules, no framework)
 index.html, main.js   Project website
@@ -187,11 +191,52 @@ JSON-RPC and sends transactions through any EIP-1193 browser wallet.
 - Cryptography comes from the widely used [`@noble`](https://paulmillr.com/noble/) libraries, vendored as
   a reproducible bundle (`npm run build:vendor`; CI verifies it byte for byte).
 
+## Desktop app
+
+The desktop app ([`desktop/`](desktop)) runs the same dashboard in the operating system's webview
+([Tauri](https://tauri.app/)), with records saved through the native save dialog. It never holds or
+sees a private key. Transactions are signed with an **external signer**: the app prepares and
+simulates each transaction, shows the destination, value, calldata and a ready `cast send` command
+(use `--ledger`, `--trezor` or `--account`), and detects the transaction on chain once it is sent.
+The same mode is available in the web dashboard.
+
+```bash
+npm ci
+npm run desktop:dev      # development window
+npm run desktop:build    # installer for the current platform
+```
+
+Tagged releases build installers for Windows (`.exe`, `.msi`), macOS (Apple silicon and Intel `.dmg`)
+and Linux (`.AppImage`, `.deb`). The builds are not code-signed yet, so Windows SmartScreen and macOS
+Gatekeeper ask once before the first launch.
+
+## JavaScript SDK
+
+[`pairlock-vault`](sdk) on npm exposes the record format and protocol for integrations:
+
+```bash
+npm install pairlock-vault
+```
+
+```js
+import { parseRecord, openRecord, readStatus, planWithdraw, parseEther } from "pairlock-vault";
+
+const record = parseRecord(json, { chainId, vault });
+const links = await openRecord(record, password);
+const status = await readStatus({ rpcUrl, vault, depositor: record.depositor });
+const { data, gasLimitMin } = planWithdraw(record, links, status, { amount: parseEther("0.5") });
+// send { to: vault, data, gas: gasLimitMin } with viem, ethers or any signer
+```
+
+The SDK never signs or sends. `scripts/interop.mjs` checks that the SDK, the CLI and the dashboard
+produce identical records and calldata.
+
 ## Development
 
 ```bash
 cd contracts && forge test           # 25 tests + 4 invariants
 cd cli && cargo test
+cd sdk && npm ci && npm test
 npm ci
 bash scripts/e2e.sh                  # CLI against a fresh anvil (port 8546)
 node scripts/interop.mjs             # web and CLI agree; hashes match Solidity's abi.encode
@@ -217,9 +262,12 @@ gh attestation verify pairlock-linux-x86_64 --repo pairlock-dev/PairLock-Vault
 - [x] Vault contract with commitment chains, adversarial and invariant test suites
 - [x] Command-line tool and web dashboard sharing one record format
 - [x] CI and reproducible, attested CLI releases
+- [x] Desktop app (Windows, macOS, Linux) with external-signer support
+- [x] JavaScript SDK (`pairlock-vault` on npm)
 - [ ] Independent security audit
 - [ ] Public testnet deployment, then mainnet
-- [ ] Desktop application with WalletConnect signing
+- [ ] WalletConnect signing in the desktop app
+- [ ] Code-signed desktop installers
 
 ## Security
 

@@ -51,9 +51,75 @@ jobs:
           path: dist/${{ matrix.name }}
           if-no-files-found: error
 
+  desktop:
+    name: Desktop ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64, target: x86_64-pc-windows-msvc, bundles: "nsis,msi" }
+          - { os: macos-latest, name: macos-apple-silicon, target: aarch64-apple-darwin, bundles: dmg }
+          - { os: macos-latest, name: macos-intel, target: x86_64-apple-darwin, bundles: dmg }
+          - { os: ubuntu-22.04, name: linux-x86_64, target: x86_64-unknown-linux-gnu, bundles: "appimage,deb" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Version from tag
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          node -e "const f='desktop/src-tauri/tauri.conf.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.version=process.argv[1];fs.writeFileSync(f,JSON.stringify(c,null,2))" "$v"
+      - name: Build
+        shell: bash
+        run: |
+          node desktop/stage.mjs
+          cd desktop
+          npx tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - name: Collect with the website's file names
+        shell: bash
+        run: |
+          b="desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
+          mkdir -p dist
+          case "${{ matrix.name }}" in
+            windows-x64)
+              cp "$b"/nsis/*.exe dist/PairLock-Vault-windows-x64-setup.exe
+              cp "$b"/msi/*.msi dist/PairLock-Vault-windows-x64.msi ;;
+            macos-*)
+              cp "$b"/dmg/*.dmg "dist/PairLock-Vault-${{ matrix.name }}.dmg" ;;
+            linux-x86_64)
+              cp "$b"/appimage/*.AppImage dist/PairLock-Vault-linux-x86_64.AppImage
+              cp "$b"/deb/*.deb dist/PairLock-Vault-linux-amd64.deb ;;
+          esac
+          ls -la dist
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
   publish:
     name: Publish release
-    needs: build
+    needs: [build, desktop]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -64,7 +130,7 @@ jobs:
           merge-multiple: true
       - name: Checksums
         working-directory: dist
-        run: sha256sum pairlock-* > SHA256SUMS && cat SHA256SUMS
+        run: sha256sum pairlock-* PairLock-Vault-* > SHA256SUMS && cat SHA256SUMS
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,4 +138,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/*
           --repo "$GITHUB_REPOSITORY"
           --title "$GITHUB_REF_NAME"
-          --notes "CLI binaries built by GitHub Actions from this tag. Check them with: sha256sum -c SHA256SUMS --ignore-missing, and gh attestation verify <file> --repo $GITHUB_REPOSITORY"
+          --notes "Desktop app and CLI built by GitHub Actions from this tag. The desktop builds are not code-signed yet: Windows SmartScreen and macOS Gatekeeper ask once. Check them with: sha256sum -c SHA256SUMS --ignore-missing, and gh attestation verify <file> --repo $GITHUB_REPOSITORY"

@@ -1,0 +1,31 @@
+{
+  "name": "pairlock-vault",
+  "version": "0.1.0",
+  "description": "JavaScript SDK for PairLock Vault: two-factor ETH custody. Records, commitment chains, calldata and status decoding. Never signs, never sends.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "files": ["src", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.4.0",
+    "@noble/hashes": "^2.5.0"
+  },
+  "keywords": ["ethereum", "vault", "two-factor", "2fa", "commit-reveal", "custody", "evm", "pairlock"],
+  "license": "MIT",
+  "author": "PairLock Vault contributors",
+  "homepage": "https://github.com/pairlock-dev/PairLock-Vault/tree/main/sdk#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/pairlock-dev/PairLock-Vault.git", "directory": "sdk" },
+  "bugs": { "url": "https://github.com/pairlock-dev/PairLock-Vault/issues" },
+  "publishConfig": { "access": "public" }
+}

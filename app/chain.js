@@ -100,6 +100,7 @@ let rid = 0;
 export async function rpc(method, params = []) {
   const res = await fetch(NET.rpc, {
     method: "POST",
+    signal: AbortSignal.timeout(15000), // a stuck node must not freeze polling forever
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: ++rid, method, params }),
   });
@@ -162,8 +163,40 @@ export async function logs(from, to) {
   return out;
 }
 
-/* ------------------------------------------------------------ wallet (EIP-1193) */
+/* ------------------------------------------------------------ wallet */
+// Two ways to sign, and the app never holds a key in either:
+//  - "injected": an EIP-1193 browser wallet (window.ethereum)
+//  - "external": any signer (hardware wallet through cast, Frame, a wallet that accepts raw calldata).
+//    The app prepares and simulates the transaction, shows it, and detects it on chain.
 export const eth = () => window.ethereum;
+let mode = "injected";
+export const signerMode = () => mode;
+export const setSignerMode = (m) => { mode = m; };
+let externalUi = null;
+/** app.js registers the dialog: ({ tx, gas, hashInput }) => Promise<string hash>; reject to cancel. */
+export const setExternalSigner = (fn) => { externalUi = fn; };
+const SEL_EVENT = {
+  [sel("depositAndCommit(bytes32)")]: "Deposited",
+  [sel("deposit(bytes32)")]: "ToppedUp",
+  [sel("withdraw(bytes32,address,uint256,bytes32,bool)")]: "Withdrawn",
+  [sel("claim()")]: "Claimed",
+};
+/** Resolves with the hash of the first vault event of the expected kind from `from` after `fromBlock`. */
+export async function watchFor(from, data, fromBlock, isDone) {
+  const want = SEL_EVENT[data.slice(0, 10)];
+  if (!want) throw new Error("Unknown vault call");
+  let scanned = fromBlock;
+  while (!isDone()) {
+    const head = await blockNumber();
+    if (head > scanned) {
+      const hit = (await logs(scanned + 1, head)).find((e) => e.type === want && e.addr === lc(from));
+      if (hit) return hit.tx;
+      scanned = head;
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return null;
+}
 export async function connect() {
   if (!eth()) throw new Error("No browser wallet found. Install one (MetaMask, Rabby, Coinbase Wallet) and reload.");
   const [a] = await eth().request({ method: "eth_requestAccounts" });
@@ -186,14 +219,20 @@ async function ensureChain() {
 }
 /** Simulates first (so a reverting tx is never broadcast), then sends and waits for the receipt. */
 export async function send(from, data, value = 0n, onSent, minGas = 0n) {
-  await ensureChain();
+  if (mode === "injected") await ensureChain();
   const tx = { from, to: C.vault, data, value: "0x" + value.toString(16) };
   let gas;
   try { gas = BigInt(await rpc("eth_estimateGas", [tx])); }
   catch (e) { throw new Error(explainRevert(e)); }
   let limit = gas + gas / 5n;
   if (limit < minGas) limit = minGas;
-  const hash = await eth().request({ method: "eth_sendTransaction", params: [{ ...tx, gas: "0x" + limit.toString(16) }] });
+  let hash;
+  if (mode === "external") {
+    if (!externalUi) throw new Error("No external signer UI");
+    hash = await externalUi({ tx, gas: limit, startBlock: await blockNumber() });
+  } else {
+    hash = await eth().request({ method: "eth_sendTransaction", params: [{ ...tx, gas: "0x" + limit.toString(16) }] });
+  }
   onSent?.(hash);
   for (;;) {
     const r = await rpc("eth_getTransactionReceipt", [hash]);
@@ -256,9 +295,18 @@ export async function openRecord(r, pw) {
 /** Link index for a vault nonce, or -1. */
 export const linkIndex = (r, nonce) => (nonce >= r.start_nonce && nonce < r.start_nonce + r.length ? nonce - r.start_nonce : -1);
 export const recordName = (dep, nonce) => `${lc(dep).slice(2, 10)}-n${nonce}.json`;
-export function download(obj, name) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2) + "\n"], { type: "application/json" }));
+/** Saves a record. Resolves true once written; throws if the user cancels (so nothing gets sent). */
+export async function download(obj, name) {
+  const text = JSON.stringify(obj, null, 2) + "\n";
+  const tauri = window.__TAURI__;
+  if (tauri?.core?.invoke) {
+    const path = await tauri.core.invoke("save_record", { name, contents: text });
+    if (!path) throw new Error("The record was not saved, so nothing was sent.");
+    return true;
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return true;
 }

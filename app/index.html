@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* blob: ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <title>PairLock Vault app: dashboard, deposit and withdraw</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="../tokens.css" />
@@ -141,6 +141,33 @@
       <p class="progress" id="t-prog"></p>
       <p class="err" id="t-err"></p>
       <button class="btn light wide" id="t-go">Top up</button>
+    </div>
+  </dialog>
+
+  <dialog id="m-connect" class="modal">
+    <form method="dialog" class="mhead"><h3>Connect</h3><button aria-label="Close">✕</button></form>
+    <div class="mbody">
+      <button class="btn light wide" id="cn-injected">Browser wallet</button>
+      <p class="hint" id="cn-or">Or sign with anything else: a hardware wallet through Foundry <code>cast</code>, Frame, or any wallet that accepts raw calldata. Enter the address you will send from. The app prepares and simulates each transaction, shows it to you, and detects it on chain. It never holds a key.</p>
+      <label class="f">Your address<input id="cn-addr" class="mono" placeholder="0x…" spellcheck="false" autocomplete="off" /></label>
+      <p class="err" id="cn-err"></p>
+      <button class="btn wide" id="cn-ext">Use an external signer</button>
+    </div>
+  </dialog>
+
+  <dialog id="m-sign" class="modal">
+    <form method="dialog" class="mhead"><h3>Send this transaction</h3><button aria-label="Close" id="s-x">✕</button></form>
+    <div class="mbody">
+      <p class="hint">Simulated successfully. Send it from <b id="s-from" class="mono"></b> with your signer. This window detects it on chain by itself.</p>
+      <label class="f stack">To<textarea id="s-to" class="mono" readonly rows="1"></textarea></label>
+      <label class="f stack">Value<textarea id="s-value" class="mono" readonly rows="1"></textarea></label>
+      <label class="f stack">Data<textarea id="s-data" class="mono" readonly rows="4"></textarea></label>
+      <label class="f stack">Gas limit<textarea id="s-gas" class="mono" readonly rows="1"></textarea></label>
+      <label class="f stack">Foundry (add --ledger, --trezor or --account)<textarea id="s-cast" class="mono" readonly rows="4"></textarea></label>
+      <div class="two"><button class="btn" id="s-copy-data">Copy data</button><button class="btn" id="s-copy-cast">Copy cast command</button></div>
+      <label class="f">Transaction hash (optional)<input id="s-hash" class="mono" placeholder="0x…" spellcheck="false" autocomplete="off" /></label>
+      <p class="progress" id="s-prog">Waiting for the transaction on chain…</p>
+      <p class="err" id="s-err"></p>
     </div>
   </dialog>
 

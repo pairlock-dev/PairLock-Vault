@@ -47,6 +47,43 @@ jobs:
         working-directory: cli
         run: cargo test --locked
 
+  sdk:
+    name: SDK (npm package)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+      - working-directory: sdk
+        run: npm ci
+      - name: Test
+        working-directory: sdk
+        run: npm test
+      - name: Package contents
+        working-directory: sdk
+        run: npm pack --dry-run
+
+  desktop:
+    name: Desktop app (Tauri, Linux build check)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - name: Stage the dashboard
+        run: node desktop/stage.mjs
+      - name: Build
+        run: cargo build --locked --manifest-path desktop/src-tauri/Cargo.toml
+
   e2e:
     name: End to end (anvil, CLI, browser)
     runs-on: ubuntu-latest

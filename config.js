@@ -9,7 +9,7 @@ window.SITE = {
   github: "https://github.com/pairlock-dev/PairLock-Vault",
   gitlab: "https://gitlab.com/pairlock-vault-group/PairLock-Vault", // mirror
   npm: "https://www.npmjs.com/package/pairlock-vault",            // JavaScript SDK
-  x: "",                         // e.g. "https://x.com/handle"; the X icon is hidden while empty
+  x: "https://x.com/PairLockVault",
 
   // What exists on GitHub Releases. Download buttons only link when the matching flag is true.
   releases: { cli: true, desktop: true },

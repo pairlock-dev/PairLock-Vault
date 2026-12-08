@@ -24,21 +24,10 @@ window.SITE = {
   //   vault: "0x5FbDB2315678afecb367f032d93F642f64180aa3", deployBlock: 0, testnet: true }.
   create2: "0xC986EF25fD5aadB27ff554Ea92c1706429DB3912",
   networks: [
-    // testnets
-    { key: "robinhood-testnet", name: "Robinhood Chain Testnet", chainId: 46630, testnet: true,
-      // the site's relay: the robinhood.com RPC domain is blocked by some ISPs, and wallets need a reachable RPC
-      rpc: "https://pairlockvault.com/rpc/testnet", explorer: "https://explorer.testnet.chain.robinhood.com",
-      faucet: "https://faucet.testnet.chain.robinhood.com",
-      vault: "0x046A31c6cC26c1207aC240f662029504d9f46ace", deployBlock: 162586335 }, // first deployment (CREATE)
-    { key: "sepolia", name: "Sepolia", chainId: 11155111, testnet: true,
-      rpc: "https://ethereum-sepolia-rpc.publicnode.com", explorer: "https://sepolia.etherscan.io", vault: "", deployBlock: 0 },
-    { key: "base-sepolia", name: "Base Sepolia", chainId: 84532, testnet: true,
-      rpc: "https://base-sepolia-rpc.publicnode.com", explorer: "https://sepolia.basescan.org", vault: "", deployBlock: 0 },
-    { key: "arbitrum-sepolia", name: "Arbitrum Sepolia", chainId: 421614, testnet: true,
-      rpc: "https://arbitrum-sepolia-rpc.publicnode.com", explorer: "https://sepolia.arbiscan.io", vault: "", deployBlock: 0 },
-    { key: "op-sepolia", name: "OP Sepolia", chainId: 11155420, testnet: true,
-      rpc: "https://optimism-sepolia-rpc.publicnode.com", explorer: "https://sepolia-optimism.etherscan.io", vault: "", deployBlock: 0 },
     // mainnets (real funds; the contract is not audited)
+    { key: "robinhood", name: "Robinhood Chain", chainId: 4663,
+      rpc: "https://robinhood-rpc.publicnode.com", explorer: "https://robinhoodchain.blockscout.com",
+      vault: "0xC986EF25fD5aadB27ff554Ea92c1706429DB3912", deployBlock: 133170809 },
     { key: "ethereum", name: "Ethereum", chainId: 1,
       rpc: "https://ethereum-rpc.publicnode.com", explorer: "https://etherscan.io", vault: "", deployBlock: 0 },
     { key: "base", name: "Base", chainId: 8453,
@@ -51,8 +40,6 @@ window.SITE = {
       rpc: "https://polygon-bor-rpc.publicnode.com", explorer: "https://polygonscan.com", vault: "", deployBlock: 0, symbol: "POL" },
     { key: "bnb", name: "BNB Chain", chainId: 56,
       rpc: "https://bsc-rpc.publicnode.com", explorer: "https://bscscan.com", vault: "", deployBlock: 0, symbol: "BNB" },
-    { key: "robinhood", name: "Robinhood Chain", chainId: 4663,
-      rpc: "https://robinhood-rpc.publicnode.com", explorer: "https://robinhoodchain.blockscout.com", vault: "", deployBlock: 0 },
   ],
 
   // Optional token. While `token` is empty the contract-address pill and every buy button are hidden.

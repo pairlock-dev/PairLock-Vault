@@ -19,7 +19,7 @@
   $$("[data-dl]").forEach((a) => { a.href = `${rel}/download/${a.dataset.dl}`; });
   $$("[data-year]").forEach((e) => (e.textContent = C.year || new Date().getFullYear()));
   if (C.audit) {
-    $$("[data-audit]").forEach((e) => (e.textContent = `${C.audit}. Use testnets and small amounts.`));
+    $$("[data-audit]").forEach((e) => (e.textContent = `${C.audit}. Start with small amounts.`));
     $$("[data-audit-short]").forEach((e) => (e.textContent = C.audit));
   }
 

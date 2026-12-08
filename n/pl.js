@@ -16,7 +16,7 @@
   $$("[data-rel]").forEach((a) => { a.href = rel; a.target = "_blank"; a.rel = "noopener"; });
   $$("[data-dl]").forEach((a) => { a.href = `${rel}/download/${a.dataset.dl}`; });
   $$("[data-year]").forEach((e) => (e.textContent = C.year || new Date().getFullYear()));
-  $$("[data-audit]").forEach((e) => (e.textContent = `${C.audit}. Use testnets and small amounts.`));
+  $$("[data-audit]").forEach((e) => (e.textContent = `${C.audit}. Start with small amounts.`));
 
   // Networks
   const live = C.live || [], ready = (C.networks || []).filter((n) => !live.includes(n));
@@ -111,8 +111,9 @@
     ["Is it safe that a secret becomes public after a withdrawal?", "Yes. Each secret opens one link of your chain, once, and is bound to your address, vault and chain. Its commitment already fixed the recipient and the next commitment, so anyone replaying it can only pay your own recipient."],
     ["What if someone steals my wallet key?", "Without your record file the key moves nothing. Even with a secret that was already revealed, the recipient and the next link were fixed before it was ever shown, so funds cannot be redirected."],
     ["Does the CLI send transactions or hold keys?", "It never sends anything. It prints calldata and makes read-only RPC calls. Secrets stay in a local folder on your machine, optionally password-encrypted."],
-    ["Which networks are supported?", `Any EVM chain with the Cancun upgrade. It is live on ${live.map((n) => n.name).join(", ") || "none yet"}, and the deploy page puts it on any other listed chain at the same address, ${short(C.create2)}, from your own wallet.`],
-    ["Is the contract audited?", `${C.audit}. It has unit, attack, fuzz and invariant tests that run in CI, and the source is public, but no third party has audited it yet. Start with testnets and small amounts.`],
+    ["Which networks are supported?", `Any EVM chain with the Cancun upgrade. Multi-chain support is still in development. Today the vault is deployed on ${live.map((n) => n.name).join(", ") || "none yet"}, and the deploy page puts it on any other listed chain at the same address, ${short(C.create2)}, from your own wallet.`],
+    ["Is this made with AI?", "Partly. The website, the docs and our posts on X are made with AI assistance. Deploying the contract to each network is done by the team, by hand, from our own wallet. The code is public, so you can read all of it."],
+    ["Is the contract audited?", `${C.audit}. It has unit, attack, fuzz and invariant tests that run in CI, and the source is public, but no third party has audited it yet. Start with small amounts.`],
   ];
   $("#faq-list").innerHTML = FAQ.map(([q, a]) => `<details><summary><span>${q}</span></summary><p>${a}</p></details>`).join("");
 })();

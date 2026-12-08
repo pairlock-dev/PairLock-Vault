@@ -41,8 +41,10 @@ async function ensureChain() {
 
 const mainnetBlocked = () => !net.testnet && !$("#main-ok").checked;
 
+let live = false;
 async function selectNet() {
   net = NETS[+$("#net").value];
+  live = false;
   account = null;
   $("#deploy").disabled = true;
   say("#st-connect", ""); say("#st-deploy", ""); say("#st-verify", `The deployed code is compared byte for byte with the build of commit <code>${SOURCE_COMMIT}</code>.`);
@@ -55,7 +57,8 @@ async function selectNet() {
     const code = (await rpc("eth_getCode", [CREATE2_ADDRESS, "latest"])).toLowerCase();
     if (code.length > 2) {
       const same = code === RUNTIME_CODE.toLowerCase();
-      say("#st-net", same ? `Already live on ${net.name}: ${link("address/" + CREATE2_ADDRESS, CREATE2_ADDRESS)} (code verified).` : "Something else is deployed at this address. Do not use it.", same ? "ok" : "bad");
+      live = true;
+      say("#st-net", same ? `Already live on ${net.name}: ${link("address/" + CREATE2_ADDRESS, CREATE2_ADDRESS)} (code verified). Nothing to deploy here.` : "Something else is deployed at this address. Do not use it.", same ? "ok" : "bad");
       return;
     }
     const first = net.vault && net.vault.toLowerCase() !== CREATE2_ADDRESS.toLowerCase();
@@ -66,7 +69,7 @@ async function selectNet() {
 }
 
 $("#net").addEventListener("change", selectNet);
-$("#main-ok").addEventListener("change", () => { $("#deploy").disabled = !account || mainnetBlocked(); });
+$("#main-ok").addEventListener("change", () => { $("#deploy").disabled = live || !account || mainnetBlocked(); });
 
 $("#connect").addEventListener("click", async () => {
   try {
@@ -74,7 +77,7 @@ $("#connect").addEventListener("click", async () => {
     await ensureChain();
     const bal = BigInt(await rpc("eth_getBalance", [account, "latest"]));
     say("#st-connect", `Connected <code>${account}</code> on ${net.name}. Balance: ${(Number(bal) / 1e18).toFixed(5)} ${net.symbol || "ETH"}.`, bal > 0n ? "ok" : "bad");
-    $("#deploy").disabled = bal === 0n || mainnetBlocked();
+    $("#deploy").disabled = live || bal === 0n || mainnetBlocked();
     if (bal === 0n) say("#st-deploy", `This account has no ${net.symbol || "ETH"} on ${net.name} for gas.`, "bad");
   } catch (e) { say("#st-connect", e.message, "bad"); }
 });

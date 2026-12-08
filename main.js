@@ -25,9 +25,9 @@
     }
   });
   if (!C.releases.desktop) {
-    $("#dl-title").innerHTML = 'Desktop app, <em class="accent">coming soon</em>.';
+    $("#dl-title").innerHTML = 'Desktop app, <span class="accent">coming soon</span>.';
     $("#dl-sub").textContent = "A desktop app with the same dashboard is planned. Until it ships, use the web dashboard with a browser wallet, or the CLI from the Guide.";
-    $$(".os .note").forEach((n) => (n.textContent = "Not released yet."));
+    $$(".os .note").forEach((n) => { n.textContent = "Not released yet"; n.classList.add("pending"); });
     // The install steps stay visible (owner's request), marked as not yet available.
     $("#inst-note").hidden = false;
   }
@@ -43,6 +43,8 @@
   if (!C.x) $$('[data-cfg-href="x"]').forEach((b) => b.remove());
   $("#chain-target").textContent = C.deployed ? C.chainName : `${C.chainName} (not deployed yet)`;
   $("#vault-link").href = C.deployed ? C.explorer + C.vault : C.github + "/blob/main/contracts/src/Vault.sol";
+  $("#announce-net").textContent = C.deployed ? `Live on ${C.chainName}` : `Not deployed on ${C.chainName} yet`;
+  $("#announce-link").href = C.github + "/blob/main/contracts/src/Vault.sol";
 
   /* ---------- toast + copy ---------- */
   const toastEl = $("#toast");
@@ -54,7 +56,12 @@
 
   /* ---------- theme ---------- */
   const themeBtn = $(".theme-toggle");
-  const setIcon = () => { themeBtn.querySelector("use").setAttribute("href", document.documentElement.dataset.theme === "light" ? "#i-sun" : "#i-moon"); };
+  // The icon shows the theme a click switches to; aria-pressed reflects whether dark is on.
+  const setIcon = () => {
+    const dark = document.documentElement.dataset.theme === "dark";
+    themeBtn.querySelector("use").setAttribute("href", dark ? "#i-sun" : "#i-moon");
+    themeBtn.setAttribute("aria-pressed", String(dark));
+  };
   setIcon();
   themeBtn.addEventListener("click", () => {
     const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
@@ -77,7 +84,11 @@
   mm.innerHTML = $(".nav-links").innerHTML + '<a href="app/">Open app</a>';
   const burger = $(".burger");
   burger.setAttribute("aria-expanded", "false");
-  burger.addEventListener("click", () => burger.setAttribute("aria-expanded", mm.classList.toggle("open")));
+  // The announcement bar scrolls away while the nav sticks, so the menu opens right under the nav's current bottom edge.
+  const placeMenu = () => { mm.style.top = Math.max(0, nav.getBoundingClientRect().bottom) + "px"; };
+  addEventListener("scroll", () => { if (mm.classList.contains("open")) placeMenu(); }, { passive: true });
+  burger.addEventListener("click", () => { placeMenu(); burger.setAttribute("aria-expanded", mm.classList.toggle("open")); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && mm.classList.contains("open")) { mm.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); burger.focus(); } });
   mm.addEventListener("click", (e) => { if (e.target.tagName === "A") { mm.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
 
   /* ---------- reveal on scroll ---------- */
@@ -241,13 +252,26 @@
   const loopGuide = () => { clearInterval(gt); if (!reduced) gt = setInterval(() => showStep((gi + 1) % GUIDE[gTab].length), DUR); };
   const renderTab = (tab) => {
     gTab = tab;
-    $$(".tab").forEach((t) => { t.classList.toggle("on", t.dataset.tab === tab); t.setAttribute("aria-selected", t.dataset.tab === tab); });
+    $$(".tab").forEach((t) => {
+      const on = t.dataset.tab === tab;
+      t.classList.toggle("on", on); t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+      if (on) $("#guide-panel").setAttribute("aria-labelledby", t.id);
+    });
     stepsEl.innerHTML = GUIDE[tab].map((s, i) => `<li><button><span class="n">0${i + 1}</span><div><b>${s.t}</b><span>${s.d}</span></div></button></li>`).join("");
     $$("button", stepsEl).forEach((b, i) => b.addEventListener("click", () => { showStep(i); loopGuide(); }));
     cliDl.hidden = tab !== "cli";
     showStep(0); loopGuide();
   };
   $$(".tab").forEach((t) => t.addEventListener("click", () => renderTab(t.dataset.tab)));
+  // Arrow keys move between tabs (WAI-ARIA tabs pattern).
+  $(".tabs").addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    const tabs = $$(".tab"), i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const n = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    renderTab(tabs[n].dataset.tab); tabs[n].focus();
+  });
   renderTab("web");
 
   /* ---------- FAQ ---------- */

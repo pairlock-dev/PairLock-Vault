@@ -22,7 +22,7 @@
   const live = C.live || [], ready = (C.networks || []).filter((n) => !live.includes(n));
   $$("[data-nets-n]").forEach((e) => (e.textContent = live.length));
   $$("[data-nets-live]").forEach((e) => (e.innerHTML = live.map((n) => `<a href="app/?chain=${n.key}">${n.name}</a>`).join(", ") || "none yet"));
-  $$("[data-nets-ready]").forEach((e) => (e.textContent = ready.map((n) => n.name).join(", ")));
+  $$("[data-nets-ready]").forEach((e) => (e.textContent = ready.map((n) => n.name).join(", ") || "Every listed chain is live"));
   $$("[data-addr]").forEach((e) => (e.textContent = short(C.create2)));
   $("[data-np-net]").textContent = C.network.name;
   $("[data-np-vault]").textContent = short(C.vault);

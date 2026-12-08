@@ -1,0 +1,118 @@
+/* Docs page: builds on kit.css + style.css (.charta, .folio, .toc, .plain, .qs) */
+.docs .charta{padding-bottom:clamp(32px,3.4vw,56px)}
+.d-title{font-size:clamp(60px,8vw,128px);line-height:.92;letter-spacing:-.025em}
+.d-lead{margin-top:22px;max-width:36em;font-size:clamp(19px,1.5vw,22px);line-height:1.5}
+.d-lead code,.charta .ver code{font:500 .9em var(--sub);background:var(--mist);padding:1px 5px}
+
+/* article rhythm */
+.folio article{min-width:0}
+.folio article h3{font-size:clamp(26px,2.2vw,34px);line-height:1.1;margin-top:46px;scroll-margin-top:calc(var(--head) + 20px)}
+.folio article h3 code{font:inherit;background:none;padding:0}
+.folio article h3+p{margin-top:12px}
+.folio a{text-decoration-thickness:1px}
+.folio a:hover{color:var(--vio3)}
+.folio .plain li{font-size:18px}
+.d-sub{font:500 15px/1.3 var(--sub)!important;color:var(--vio2);margin-top:30px!important;letter-spacing:.01em}
+
+/* code blocks */
+.d-code{position:relative;margin-top:20px}
+.folio pre.code{margin:0;padding:18px 58px 18px 20px;background:var(--mist);border-left:3px solid var(--lav2);overflow-x:auto;tab-size:2}
+.folio pre.code code{display:block;font:400 14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;background:none;padding:0;color:var(--ink);white-space:pre}
+.d-code .cp{position:absolute;top:10px;right:10px;margin:0;--face:#fff}
+.d-code .cp:hover{--face:#FAEEEE}
+.d-code .cp.done{--face:#E8F5EC}
+
+/* tables */
+.d-table{margin-top:22px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.d-table table{width:100%;border-collapse:collapse}
+.d-table th,.d-table td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;font:400 16px/1.5 "Schibsted Grotesk",sans-serif;border-top:1px solid var(--lav1)}
+.d-table tr:last-child th,.d-table tr:last-child td{border-bottom:1px solid var(--lav1)}
+.d-table thead th{font:500 14px/1.3 var(--sub);color:var(--vio2);border-top:0;padding-bottom:10px;letter-spacing:.01em}
+.d-table tbody th{font-weight:500;width:34%;overflow-wrap:anywhere}
+.d-table td:last-child,.d-table th:last-child{padding-right:0}
+.d-table code{font-size:.86em;overflow-wrap:anywhere}
+.d-table tbody th code{background:none;padding:0;font-size:.9em}
+
+/* lists */
+.d-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 6%;margin-top:26px}
+.d-list div{border-top:1px solid var(--ink);padding-top:12px}
+.d-list dt{font:400 clamp(24px,2vw,30px)/1.1 var(--serif)}
+.d-list dt a{text-decoration:none}.d-list dt a:hover{text-decoration:underline}
+.d-list dd{margin:8px 0 0;font:400 16.5px/1.5 "Schibsted Grotesk",sans-serif!important}
+.d-steps{counter-reset:st;margin-top:24px;display:grid;gap:18px}
+.d-steps li{counter-increment:st;position:relative;padding-left:52px;font-size:18px!important}
+.d-steps li::before{content:counter(st);position:absolute;left:0;top:-.08em;width:36px;font:400 34px/1 var(--serif);color:var(--vio2)}
+.d-steps b{font-weight:500}
+
+/* notes */
+.folio .d-note{margin-top:26px;padding:14px 18px;background:#FBF4F4;border-left:3px solid var(--vio2);font-size:17px;line-height:1.55}
+.folio .d-note.warn{background:#FBEDED;border-left-color:var(--ink)}
+.d-note b{font-weight:500}
+.d-note .addr{overflow-wrap:anywhere}
+.d-acts{margin-top:24px}
+
+/* networks */
+.d-nets th:nth-child(2),.d-nets td:nth-child(2){white-space:nowrap}
+.d-nets tbody th{width:auto}
+.d-nets .tag{vertical-align:0}
+.d-nets small{display:block;color:var(--vio2);font-size:14px}
+.d-nets td a{margin-right:12px;white-space:nowrap}
+.d-nets .addr{font:500 14px var(--sub);background:none;padding:0}
+
+/* FAQ */
+.d-faq{margin-top:10px;border-top:1px solid var(--ink)}
+.d-faq details{border-bottom:1px solid var(--lav1)}
+.folio .d-faq summary{font-size:clamp(23px,2vw,30px);padding:18px 44px 18px 0}
+.folio .d-faq p{font-size:18px;margin:0;padding:0 0 22px}
+
+/* table of contents: sidebar on wide screens, a folding bar on narrow ones */
+.toc-t{display:none}
+.toc ol{margin:0}
+@media(min-width:1021px){.toc{padding-top:6px}}
+@media(max-width:1020px){
+ .folio .wrap{gap:0}
+ .docs .toc{position:sticky;top:var(--head);z-index:15;background:#fff;border-bottom:1px solid var(--lav2);box-shadow:0 -18px 0 #fff;padding:0;margin:0 0 36px}
+ .toc-t{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:48px;padding:0;border:0;background:none;color:var(--ink);font:500 17px "Schibsted Grotesk",sans-serif;cursor:pointer}
+ .toc-t i{width:10px;height:6px;background:currentColor;clip-path:polygon(0 0,20% 0,50% 60%,80% 0,100% 0,50% 100%);transition:transform .18s}
+ .toc.open .toc-t i{transform:scaleY(-1)}
+ .docs .toc ol{display:none;columns:2;column-gap:24px;padding:4px 0 16px;max-height:60vh;overflow:auto}
+ .docs .toc.open ol{display:block}
+ html:not(.js) .docs .toc ol{display:block}
+}
+@media(max-width:600px){
+ .docs .toc ol{columns:1}
+ .d-list{grid-template-columns:minmax(0,1fr)}
+ .d-table th,.d-table td{font-size:15px;padding-right:12px}
+ .d-table tbody th{width:40%}
+ .d-steps li{padding-left:40px;font-size:17px!important}
+ .d-steps li::before{font-size:28px}
+ .folio pre.code{padding:14px 52px 14px 14px}
+ .folio pre.code code{font-size:13px}
+}
+@media print{.d-code .cp,.toc-t{display:none}}
+
+/* hero */
+.docs .folio{margin-top:0}
+.d-hero{align-items:center}
+.d-art{margin:0;justify-self:end;width:min(100%,300px)}
+.d-art img{max-height:400px;width:auto;max-width:100%;margin-left:auto}
+@media(max-width:1020px){.d-art{display:none}}
+
+/* networks table as cards on phones */
+.d-nets tbody th{overflow-wrap:normal}
+@media(max-width:700px){
+ .d-nets table,.d-nets tbody{display:block}
+ .d-nets thead{display:none}
+ .d-nets tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:14px 0;border-top:1px solid var(--lav1)}
+ .d-nets tr:last-child{border-bottom:1px solid var(--lav1)}
+ .d-nets th,.d-nets td,.d-nets tr:last-child th,.d-nets tr:last-child td{border:0;padding:0}
+ .d-nets td:nth-child(2){grid-column:2;grid-row:1;color:var(--vio2);font-size:14px}
+ .d-nets td:nth-child(2)::before{content:"Chain ID "}
+ .d-nets td:nth-child(3){grid-column:2;grid-row:2;justify-self:end;text-align:right}
+ .d-nets td:nth-child(4),.d-nets td:nth-child(5){grid-column:1/-1}
+ .d-nets td:nth-child(4) small{display:inline;margin-left:6px}
+ .d-nets td[colspan]{grid-column:1/-1}
+ .d-nets th{grid-row:1/3}
+ .d-nets td:nth-child(3){max-width:130px}
+ .d-nets td:nth-child(3) .tag{margin-left:auto}
+}

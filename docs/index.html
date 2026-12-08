@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs: PairLock Vault</title>
+<meta name="description" content="How PairLock Vault works, and how to use the web app, desktop app, CLI, JavaScript SDK, contract and deploy page.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PairLock Vault"><meta property="og:title" content="Docs: PairLock Vault">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif&family=Schibsted+Grotesk:wght@400;500&display=swap">
+<link rel="stylesheet" href="../n/kit.css">
+<link rel="stylesheet" href="../n/style.css">
+<link rel="stylesheet" href="../n/pl.css">
+<link rel="stylesheet" href="docs.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+ <nav class="l" aria-label="Main"><div class="drop"><button type="button" aria-expanded="false" aria-controls="product">Product<i aria-hidden="true"></i></button><div class="panel" id="product">
+  <a href="../app/"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h8v1h-8zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h4v1h-4zM0 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>Web app</b><small>Deposit, withdraw and check a vault from your browser.</small></span><span class="tag live lined">Live</span></a>
+  <a data-rel="desktop"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>Desktop</b><small>The same app for Windows, macOS and Linux.</small></span><span class="tag live lined">Live</span></a>
+  <a data-rel="cli"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>CLI</b><small>Records and calldata in a terminal. It never sends anything.</small></span><span class="tag live lined">Live</span></a>
+  <a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>SDK</b><small>pairlock-vault on npm, for your own app.</small></span><span class="tag live lined">Live</span></a>
+  <a href="../deploy/"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h12v1h-12zM0 2h3v1h-3zM4 2h4v1h-4zM9 2h3v1h-3zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h2v1h-2zM5 4h2v1h-2zM10 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h2v1h-2zM0 7h2v1h-2zM5 7h2v1h-2zM10 7h2v1h-2zM0 8h2v1h-2zM5 8h2v1h-2zM10 8h2v1h-2zM0 9h2v1h-2zM5 9h2v1h-2zM10 9h2v1h-2z"></path></svg><span><b>Deploy</b><small>Put the vault on another EVM chain from your own wallet.</small></span><span class="tag live lined">Open</span></a>
+  <p class="note">Testnets are live. The contract is not audited yet. <a href="#networks">Networks</a></p></div></div><a href="../#how">How it works</a><a href="../#tools">Download</a><a href="../#faq">FAQ</a></nav>
+ <a class="logo" href="../" aria-label="PairLock Vault home"><svg viewBox="0 0 700 700" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0 0H700V500H550V100H200V700H50V100H0Z"/></svg>PairLock</a>
+ <div class="cta"><nav class="r" aria-label="Code"><div class="drop rs"><button type="button" aria-expanded="false" aria-controls="code">Code<i aria-hidden="true"></i></button><div class="panel" id="code">
+  <a data-cfg="github"><svg class="ic" viewBox="0 0 12 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2z"></path></svg><span><b>GitHub</b><small>The contract, CLI, SDK, desktop app and this site</small></span></a>
+  <a data-cfg="gitlab"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>GitLab</b><small>A mirror of the same repository</small></span></a>
+  <a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>npm</b><small>The JavaScript SDK, pairlock-vault</small></span></a></div></div><a href="./" aria-current="page">Docs</a><a data-cfg="x" class="pl-x" aria-label="PairLock Vault on X"><svg class="ic" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM7 0h2v1h-2zM1 1h2v1h-2zM6 1h2v1h-2zM2 2h2v1h-2zM5 2h2v1h-2zM3 3h3v1h-3zM3 4h3v1h-3zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM7 7h2v1h-2z"></path></svg></a></nav><a class="btn main header lined" href="../app/"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h8v1h-8zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h4v1h-4zM0 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span>Open the app</span></a></div>
+ <details class="menu"><summary><span class="o">Menu</span><span class="c">Close</span></summary><div class="drawer"><p class="grp">Product</p><div class="prods">
+  <a href="../app/"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h8v1h-8zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h4v1h-4zM0 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>Web app</b><small>Deposit, withdraw and check a vault.</small></span><span class="tag live">Live</span></a>
+  <a data-rel="desktop"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg><span><b>Desktop</b><small>Windows, macOS and Linux.</small></span><span class="tag live">Live</span></a>
+  <a data-rel="cli"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>CLI</b><small>Records and calldata in a terminal.</small></span><span class="tag live">Live</span></a>
+  <a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg><span><b>SDK</b><small>pairlock-vault on npm.</small></span><span class="tag live">Live</span></a>
+  <a href="../deploy/"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h12v1h-12zM0 2h3v1h-3zM4 2h4v1h-4zM9 2h3v1h-3zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h2v1h-2zM5 4h2v1h-2zM10 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h2v1h-2zM0 7h2v1h-2zM5 7h2v1h-2zM10 7h2v1h-2zM0 8h2v1h-2zM5 8h2v1h-2zM10 8h2v1h-2zM0 9h2v1h-2zM5 9h2v1h-2zM10 9h2v1h-2z"></path></svg><span><b>Deploy</b><small>Another EVM chain, from your wallet.</small></span><span class="tag live">Open</span></a></div>
+  <div class="links"><a href="../#how"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h6v1h-6zM2 1h2v1h-2zM8 1h2v1h-2zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h2v1h-2zM8 3h2v1h-2zM0 4h12v1h-12zM0 5h12v1h-12zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h6v1h-6zM7 8h5v1h-5zM0 9h12v1h-12zM0 10h12v1h-12z"></path></svg>How it works</a><a href="#networks"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h6v1h-6zM1 1h10v1h-10zM0 2h4v1h-4zM5 2h2v1h-2zM8 2h4v1h-4zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM5 5h2v1h-2zM5 6h2v1h-2zM5 7h2v1h-2zM5 8h2v1h-2zM5 9h2v1h-2zM5 10h2v1h-2z"></path></svg>Networks</a><a href="../#road"><svg class="ic" viewBox="0 0 12 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M9 0h3v1h-3zM9 1h3v1h-3zM9 2h3v1h-3zM5 3h7v1h-7zM5 4h7v1h-7zM5 5h7v1h-7zM0 6h12v1h-12zM0 7h12v1h-12zM0 8h12v1h-12z"></path></svg>Progress</a><a href="../#faq"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 0h4v1h-4zM4 1h4v1h-4zM2 2h8v1h-8zM4 3h4v1h-4zM4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4zM4 7h4v1h-4zM2 8h8v1h-8zM2 9h8v1h-8z"></path></svg>FAQ</a><a href="./" aria-current="page"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>Docs</a></div>
+  <div class="out"><a data-cfg="github"><svg class="ic" viewBox="0 0 12 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2z"></path></svg>GitHub</a><a data-cfg="x" hidden><svg class="ic" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM7 0h2v1h-2zM1 1h2v1h-2zM6 1h2v1h-2zM2 2h2v1h-2zM5 2h2v1h-2zM3 3h3v1h-3zM3 4h3v1h-3zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM7 7h2v1h-2z"></path></svg>Follow on X</a></div></div></details>
+</header>
+<main id="main">
+<section class="charta"><div class="wrap split d-hero"><div>
+ <h1 class="d-title">Documentation</h1>
+ <p class="d-lead">How PairLock Vault works, and how to use it from the web app, the desktop app, the <code>pairlock</code> CLI and the <code>pairlock-vault</code> JavaScript SDK. Everything here follows the contract and the tools in the repository.</p>
+ <p class="ver"><span data-audit-short>Not audited yet</span> · Solidity 0.8.28, EVM Cancun · record format version 2</p>
+ <div class="acts"><a class="btn main lined" href="../app/">Open the app</a><a class="btn lined" data-cfg="github">Source on GitHub</a></div>
+ </div>
+ <figure class="d-art"><img class="art pl-ink" src="../art/pl-lock.webp" width="710" height="1000" alt="Engraved keyhole escutcheon in scrolling ironwork (Jean Berain, Diverses pièces de serruriers, 1663)"></figure>
+</div></section>
+
+<section class="folio"><div class="wrap">
+ <nav class="toc" aria-label="On this page">
+  <button type="button" class="toc-t" aria-expanded="false" aria-controls="toc-list">On this page<i aria-hidden="true"></i></button>
+  <ol id="toc-list">
+   <li><a href="#overview"><span class="n">1</span>Overview</a></li>
+   <li><a href="#how"><span class="n">2</span>How it works</a></li>
+   <li><a href="#quick-start"><span class="n">3</span>Quick start</a></li>
+   <li><a href="#desktop"><span class="n">4</span>Desktop app</a></li>
+   <li><a href="#cli"><span class="n">5</span>CLI</a></li>
+   <li><a href="#sdk"><span class="n">6</span>SDK</a></li>
+   <li><a href="#contract"><span class="n">7</span>Contract reference</a></li>
+   <li><a href="#networks"><span class="n">8</span>Networks</a></li>
+   <li><a href="#deploy"><span class="n">9</span>Deploying to a new chain</a></li>
+   <li><a href="#security"><span class="n">10</span>Security</a></li>
+   <li><a href="#faq"><span class="n">11</span>FAQ</a></li>
+  </ol>
+ </nav>
+
+ <article>
+
+ <!-- 1 -->
+ <section id="overview">
+  <h2><span class="no">1</span>Overview</h2>
+  <p>PairLock Vault is a non-custodial smart contract that holds ETH behind two independent factors:</p>
+  <ul class="plain">
+   <li><b>Your wallet key</b>, which signs the transaction. The vault keys every account by <code>msg.sender</code>.</li>
+   <li><b>A one-time secret</b> (a “salt”) derived from a record file that stays on your own disk, encrypted with your password.</li>
+  </ul>
+  <p>Each withdrawal is one ordinary transaction that only works with both. There is no server, no administrator, no upgrade key and no recovery backdoor. The recipient of every withdrawal is fixed when you deposit, and one record covers a whole chain of withdrawals (64 by default).</p>
+  <div class="d-table"><table>
+   <thead><tr><th></th><th>Plain wallet</th><th>PairLock Vault</th></tr></thead>
+   <tbody>
+    <tr><th>Key stolen</th><td>Funds lost</td><td>Funds safe: the secret is missing</td></tr>
+    <tr><th>Record file stolen</th><td>n/a</td><td>Funds safe: the key (and the password) is missing</td></tr>
+    <tr><th>Secret seen in a failed or pending transaction</th><td>n/a</td><td>Harmless: it can only pay your own recipient</td></tr>
+    <tr><th>Transactions per withdrawal</th><td>1</td><td>1</td></tr>
+    <tr><th>Trusted third parties</th><td>none</td><td>none</td></tr>
+   </tbody>
+  </table></div>
+  <h3>The pieces</h3>
+  <dl class="d-list">
+   <div><dt><a href="../app/">Web app</a></dt><dd>Deposit, withdraw, top up and check a vault from your browser with any EIP-1193 wallet, or with an external signer.</dd></div>
+   <div><dt><a href="#desktop">Desktop app</a></dt><dd>The same dashboard for Windows, macOS and Linux (Tauri), with records saved through the native save dialog.</dd></div>
+   <div><dt><a href="#cli">CLI</a></dt><dd><code>pairlock</code>, written in Rust. It writes records, prints calldata and makes read-only RPC calls. It never signs and never sends a transaction.</dd></div>
+   <div><dt><a href="#sdk">SDK</a></dt><dd><code>pairlock-vault</code> on npm: records, commitment chains, calldata and status decoding for your own app. It never signs and never sends.</dd></div>
+   <div><dt><a href="#deploy">Deploy page</a></dt><dd>Puts the contract on another EVM chain from your own wallet, through the standard CREATE2 deployer, at the same address on every chain.</dd></div>
+  </dl>
+  <p class="d-note warn"><b>Pre-release.</b> The contract has not been audited by a third party. It is covered by unit, adversarial, fuzz and invariant tests that run on every commit, but tests are not an audit. It is live on <span data-live-names>testnets</span> only. Do not deposit funds you cannot afford to lose.</p>
+ </section>
+
+ <!-- 2 -->
+ <section id="how">
+  <h2><span class="no">2</span>How it works</h2>
+  <h3 id="chain">The commitment chain</h3>
+  <p>A <b>record</b> holds one random 32-byte seed. From the seed the client derives a chain of one-time salts and, working backwards from the end, a chain of commitments:</p>
+<pre class="code"><code>salt_i = keccak256(abi.encode(SALT_TAG, seed, i))
+c_len  = 0
+c_i    = keccak256(abi.encode(COMMIT_TAG, chainId, vault, depositor, recipient,
+                              startNonce + i, salt_i, c_{i+1}))</code></pre>
+  <p><code>SALT_TAG</code> is <code>keccak256("pairlock-vault.salt.v2")</code> and <code>COMMIT_TAG</code> is <code>keccak256("pairlock-vault.commit.v2")</code>. The vault stores <code>c_0</code> when you deposit. Withdrawal <code>i</code> reveals <code>salt_i</code> and moves the account to <code>c_{i+1}</code>. The vault only ever stores a hash, never a salt.</p>
+  <p>A record allows 64 withdrawals by default (any length from 1 to 1,024). The last link always closes the account, because its next commitment is zero.</p>
+
+  <h3 id="key">What the wallet key does</h3>
+  <p>The key signs the transaction, so it decides <code>msg.sender</code>. The vault looks up the account of <code>msg.sender</code>, and the depositor address is part of every commitment. A salt sent from any other address opens nothing. On its own, the key moves nothing either: without the salt, the arguments do not hash to the stored commitment and the vault reverts with <code>BadSecret</code>.</p>
+
+  <h3 id="record">What the record does</h3>
+  <p>The record is a small JSON file. It holds the seed (encrypted with your password), plus the public fields needed to rebuild the chain: chain ID, vault, depositor, recipient, start nonce, length and the first commitment. From it a client derives the salt of the current link and the commitment that comes next. One record covers every withdrawal of its chain, so one offline backup is enough. Records are interchangeable between the web app, the desktop app, the CLI and the SDK.</p>
+  <p>The seed is encrypted with argon2id (64 MiB of memory, 3 passes, 1 lane) and XChaCha20-Poly1305. The first commitment is the associated data, so a ciphertext cannot be moved to another record. Details are in <a href="#record-format">the record format</a>.</p>
+
+  <h3 id="recipient">A fixed recipient</h3>
+  <p><b>Each commitment fixes, before its salt is ever revealed, who gets paid and which commitment comes next.</b> Only the amount is chosen at withdrawal time. The recipient defaults to the depositor and stays the same for the whole record. To pay somewhere else, close the account and open it again with a new record.</p>
+  <p>This is why a seen salt is harmless. Anyone who observes a salt, in the mempool, in a reverted transaction or in an old block, and even holds the depositor’s key, can at most pay the depositor’s own recipient and advance the account to the depositor’s own next commitment, whose salt they do not know.</p>
+
+  <h3 id="calls">Every call at a glance</h3>
+  <div class="d-table"><table>
+   <thead><tr><th>Step</th><th>Call</th><th>What the vault checks</th></tr></thead>
+   <tbody>
+    <tr><th>Deposit</th><td><code>depositAndCommit(c_0)</code> with ETH</td><td>No active account for the sender</td></tr>
+    <tr><th>Withdraw</th><td><code>withdraw(salt_i, recipient, amount, c_{i+1}, close)</code></td><td>The arguments hash to the stored commitment</td></tr>
+    <tr><th>Close</th><td>the same call with <code>close = true</code></td><td>Pays the entire balance; the last link always closes</td></tr>
+    <tr><th>Top up</th><td><code>deposit(c_i)</code> with ETH</td><td>The caller names the current commitment</td></tr>
+    <tr><th>Claim</th><td><code>claim()</code></td><td>Pulls a payout that the recipient could not receive</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3 id="closing">Closing and reopening</h3>
+  <p>A withdrawal closes the account when <code>close</code> is true or when the next commitment is zero (the last link of a record). Closing pays the whole balance to the fixed recipient, ignores <code>amount</code>, clears the commitment and emits <code>Closed</code>. The account’s nonce keeps counting: it is bound into every commitment, so an old record can never be replayed against a reopened account. To reopen, create a new record whose start nonce is the vault’s current nonce for your address and call <code>depositAndCommit</code> again.</p>
+
+  <h3 id="claim">If a payout fails: claimable and claim()</h3>
+  <p>The recipient’s payout call gets 100,000 gas and copies no return data. If that call fails, the withdrawal does not revert: the amount is credited to <code>claimable[recipient]</code>, the vault emits <code>Credited</code>, and <code>Withdrawn</code> carries <code>paid = false</code>. The recipient then calls <code>claim()</code> from its own address to pull the ETH. Before paying, the vault checks that enough gas is left to finish either path; if not, it reverts with <code>InsufficientGas</code>, so a withdrawal is never left half done.</p>
+ </section>
+
+ <!-- 3 -->
+ <section id="quick-start">
+  <h2><span class="no">3</span>Quick start (web app)</h2>
+  <p>The web app is a set of static files with no build step. It reads the vault over JSON-RPC and sends transactions through your browser wallet. Records are created and encrypted in the browser.</p>
+  <ol class="d-steps">
+   <li><b>Open the app and pick a network.</b> Go to <a href="../app/">the app</a>. It lists live networks only; a link such as <code>../app/?chain=robinhood-testnet</code> selects one directly. On a testnet, get coins from the network’s faucet (see <a href="#networks">Networks</a>).</li>
+   <li><b>Connect.</b> Use any EIP-1193 browser wallet, or choose <i>Use an external signer</i> and enter the address you will send from (see <a href="#desktop">Desktop app</a> for how external signing works).</li>
+   <li><b>Deposit.</b> Enter the amount, the recipient of every withdrawal, the number of withdrawals the record allows, and a record password (twice). <i>Create record, then deposit</i> generates a secret seed in the tab, encrypts it, and downloads the record <b>before</b> the deposit is sent.</li>
+   <li><b>Back up the record.</b> Keep an offline copy. Without it the deposit cannot be withdrawn; there is no reset.</li>
+   <li><b>Withdraw.</b> Choose the record file, enter its password, and either withdraw an amount (the account stays open) or close the account (pays the whole balance). Each withdrawal is one transaction from the depositor’s wallet.</li>
+   <li><b>Top up or check.</b> <i>Top up</i> adds ETH; the record proves the account is still yours, because the vault refuses a top-up whose commitment is not the current one. <i>Check record</i> is read-only: without a password it compares the public fields with the vault, with the password it also verifies the current link.</li>
+  </ol>
+  <p>Every transaction is simulated with <code>eth_estimateGas</code> first, so a call that would revert is never broadcast. The app signs with the estimate plus 20%, and never less than 300,000 gas for a withdrawal.</p>
+ </section>
+
+ <!-- 4 -->
+ <section id="desktop">
+  <h2><span class="no">4</span>Desktop app</h2>
+  <p>The desktop app runs the same dashboard in the operating system’s webview (Tauri), with records saved through the native save dialog. It never holds or sees a private key. Transactions are signed with an <b>external signer</b>: the app prepares and simulates each transaction, shows the destination, value, calldata and a ready <code>cast send</code> command (add <code>--ledger</code>, <code>--trezor</code> or <code>--account</code>), and detects the transaction on chain once it is sent. The same mode is available in the web app.</p>
+  <h3>Downloads</h3>
+  <p>Installers are attached to each <a href="https://github.com/pairlock-dev/PairLock-Vault/releases/latest" target="_blank" rel="noopener">GitHub release</a>.</p>
+  <div class="d-table"><table>
+   <thead><tr><th>Platform</th><th>File</th></tr></thead>
+   <tbody>
+    <tr><th>Windows (x64)</th><td><a data-dl="PairLock-Vault-windows-x64-setup.exe">PairLock-Vault-windows-x64-setup.exe</a>, <a data-dl="PairLock-Vault-windows-x64.msi">PairLock-Vault-windows-x64.msi</a></td></tr>
+    <tr><th>macOS, Apple silicon</th><td><a data-dl="PairLock-Vault-macos-apple-silicon.dmg">PairLock-Vault-macos-apple-silicon.dmg</a></td></tr>
+    <tr><th>macOS, Intel</th><td><a data-dl="PairLock-Vault-macos-intel.dmg">PairLock-Vault-macos-intel.dmg</a></td></tr>
+    <tr><th>Linux (x86_64)</th><td><a data-dl="PairLock-Vault-linux-x86_64.AppImage">PairLock-Vault-linux-x86_64.AppImage</a>, <a data-dl="PairLock-Vault-linux-amd64.deb">PairLock-Vault-linux-amd64.deb</a></td></tr>
+   </tbody>
+  </table></div>
+  <div class="acts d-acts"><a class="btn main lined" href="https://github.com/pairlock-dev/PairLock-Vault/releases/latest" target="_blank" rel="noopener">All downloads</a></div>
+  <p>The builds are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper ask once before the first launch.</p>
+  <h3>Build from source</h3>
+<pre class="code"><code>npm ci
+npm run desktop:dev      # development window
+npm run desktop:build    # installer for the current platform</code></pre>
+ </section>
+
+ <!-- 5 -->
+ <section id="cli">
+  <h2><span class="no">5</span>CLI</h2>
+  <p><code>pairlock</code> makes records and prints calldata. <b>It never signs and never sends transactions.</b> Send its output with any signer (cast, viem, ethers, a hardware wallet). With <code>--rpc</code> it makes read-only calls to check the chain ID, the vault code and the account’s status.</p>
+
+  <h3 id="cli-install">Install</h3>
+  <p>Each release ships prebuilt binaries: <code>pairlock-linux-x86_64</code>, <code>pairlock-windows-x86_64.exe</code>, <code>pairlock-macos-arm64</code> and <code>pairlock-macos-x86_64</code>, with a <code>SHA256SUMS</code> file and signed build provenance. Verify a download:</p>
+<pre class="code"><code>sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify pairlock-linux-x86_64 --repo pairlock-dev/PairLock-Vault</code></pre>
+  <p>Or build it with Rust (stable):</p>
+<pre class="code"><code>git clone https://github.com/pairlock-dev/PairLock-Vault.git
+cd PairLock-Vault/cli && cargo build --release      # binary at target/release/pairlock</code></pre>
+
+  <h3 id="cli-env">Global option and environment</h3>
+  <div class="d-table"><table>
+   <thead><tr><th>Option or variable</th><th>Purpose</th></tr></thead>
+   <tbody>
+    <tr><th><code>--dir</code> / <code>PAIRLOCK_DIR</code></th><td>Records folder (default <code>.pairlock</code>). Works with every subcommand.</td></tr>
+    <tr><th><code>RPC_URL</code></th><td>Default for <code>--rpc</code></td></tr>
+    <tr><th><code>VAULT</code></th><td>Default for <code>--vault</code></td></tr>
+    <tr><th><code>PAIRLOCK_PASSWORD</code></th><td>Record password, for scripted use (otherwise it is prompted). A new record needs at least 8 characters.</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3 id="cli-init"><code>pairlock init</code></h3>
+  <p>Creates the records folder (<code>&lt;dir&gt;/records</code>; on Unix both folders get mode 700) and reminds you to back it up.</p>
+<pre class="code"><code>pairlock init</code></pre>
+
+  <h3 id="cli-commit"><code>pairlock commit</code></h3>
+  <p>Draws a new secret seed, saves a record and prints the deposit calldata and a <code>cast send</code> command. With <code>--rpc</code> it reads the chain ID and your current nonce, checks that the vault has code, and refuses if your account is already active. The password is asked twice. The record is saved to <code>&lt;dir&gt;/records/&lt;first 8 hex digits of the depositor&gt;-n&lt;nonce&gt;.json</code> unless you pass <code>--out</code>; an existing file is never overwritten.</p>
+  <div class="d-table"><table>
+   <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><th><code>--vault</code></th><td>Vault address (env <code>VAULT</code>). Required.</td></tr>
+    <tr><th><code>--depositor</code></th><td>Your wallet, the <code>msg.sender</code> of every vault call. Required.</td></tr>
+    <tr><th><code>--recipient</code></th><td>Where every withdrawal of this record pays. Defaults to the depositor. Fixed for the whole record.</td></tr>
+    <tr><th><code>--length</code></th><td>Number of withdrawals the record allows, 1 to 1,024 (default 64). The last one closes the account.</td></tr>
+    <tr><th><code>--rpc</code></th><td>Read chain ID and nonce from this RPC (env <code>RPC_URL</code>, read-only).</td></tr>
+    <tr><th><code>--chain-id</code></th><td>Needed without <code>--rpc</code>. With <code>--rpc</code> it must match the RPC’s chain.</td></tr>
+    <tr><th><code>--nonce</code></th><td>Needed without <code>--rpc</code> when reopening a closed account (default 0). With <code>--rpc</code> it must match the vault.</td></tr>
+    <tr><th><code>--no-encrypt</code></th><td>Store the seed in plain text (not recommended).</td></tr>
+    <tr><th><code>--out</code></th><td>Path for the record file.</td></tr>
+   </tbody>
+  </table></div>
+<pre class="code"><code>pairlock commit --vault 0xVAULT --depositor 0xYOU --rpc "$RPC_URL"
+cast send 0xVAULT "depositAndCommit(bytes32)" &lt;commitment&gt; --value 1ether --ledger</code></pre>
+  <p>Back the record up before you deposit. Without it the deposit cannot be withdrawn.</p>
+
+  <h3 id="cli-withdraw"><code>pairlock encode-withdraw</code></h3>
+  <p>Prints the calldata of the next withdrawal: one transaction, sent from the depositor with a gas limit of 300,000 or more. With <code>--rpc</code> it checks the record against the chain, finds the current link, and refuses if the account is not active, if the vault’s commitment is not this record’s, or if the amount is more than the balance. On the record’s last link it always closes.</p>
+  <div class="d-table"><table>
+   <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><th><code>--record</code></th><td>Record file. Required.</td></tr>
+    <tr><th><code>--amount</code></th><td>Amount to withdraw, for example <code>1e18</code>, <code>0.5ether</code> or <code>1000</code> (wei). Required unless <code>--close</code>.</td></tr>
+    <tr><th><code>--close</code></th><td>Close the account: pay the whole balance.</td></tr>
+    <tr><th><code>--rpc</code></th><td>Check the record against the chain and find the current link (env <code>RPC_URL</code>, read-only). Required unless <code>--nonce</code>.</td></tr>
+    <tr><th><code>--nonce</code></th><td>Current vault nonce, for offline use without <code>--rpc</code>.</td></tr>
+    <tr><th><code>--force</code></th><td>Do not refuse when <code>--rpc</code> shows a problem.</td></tr>
+   </tbody>
+  </table></div>
+<pre class="code"><code>pairlock encode-withdraw --record .pairlock/records/&lt;file&gt;.json --amount 0.5ether --rpc "$RPC_URL"
+pairlock encode-withdraw --record .pairlock/records/&lt;file&gt;.json --close --rpc "$RPC_URL"
+pairlock encode-withdraw --record .pairlock/records/&lt;file&gt;.json --amount 0.5ether --nonce 3   # offline</code></pre>
+  <p>The printed data contains the link’s secret. Even if it leaks or the transaction fails, it can only pay the record’s recipient and only move the account to your own next link. To send it with Foundry:</p>
+<pre class="code"><code>cast send 0xVAULT &lt;data&gt; --gas-limit 300000 --from 0xYOU --rpc-url "$RPC_URL" --ledger</code></pre>
+
+  <h3 id="cli-topup"><code>pairlock top-up</code></h3>
+  <p>Prints the calldata and a <code>cast send</code> command to add ETH to the record’s active account. The calldata names the current commitment, so the vault refuses the top-up if the account is no longer the one this record opened.</p>
+  <div class="d-table"><table>
+   <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><th><code>--record</code></th><td>Record file. Required.</td></tr>
+    <tr><th><code>--rpc</code></th><td>RPC URL (env <code>RPC_URL</code>, read-only). Required unless <code>--nonce</code>.</td></tr>
+    <tr><th><code>--nonce</code></th><td>Current vault nonce, for offline use.</td></tr>
+   </tbody>
+  </table></div>
+<pre class="code"><code>pairlock top-up --record .pairlock/records/&lt;file&gt;.json --rpc "$RPC_URL"</code></pre>
+
+  <h3 id="cli-status"><code>pairlock status</code></h3>
+  <p>A read-only check of an account, and of a record against it. Prints the chain and block, vault, depositor, whether the account is active, balance, nonce, commitment, any claimable amount, where the record stands (link <i>n</i> of <i>length</i>, used up, or not matching), and <code>ready_to_withdraw: yes|no</code>.</p>
+  <div class="d-table"><table>
+   <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><th><code>--record</code></th><td>Record file. Gives the vault and depositor.</td></tr>
+    <tr><th><code>--vault</code></th><td>Vault address (env <code>VAULT</code>), when no record is given.</td></tr>
+    <tr><th><code>--depositor</code></th><td>Depositor address, when no record is given.</td></tr>
+    <tr><th><code>--rpc</code></th><td>RPC URL (env <code>RPC_URL</code>). Required.</td></tr>
+   </tbody>
+  </table></div>
+<pre class="code"><code>pairlock status --record .pairlock/records/&lt;file&gt;.json --rpc "$RPC_URL"
+pairlock status --vault 0xVAULT --depositor 0xYOU --rpc "$RPC_URL"</code></pre>
+
+  <h3 id="record-format">Record format</h3>
+  <p>Records are plain JSON (version 2), the same for the CLI, the apps and the SDK. An annotated example (the comments are not part of the file):</p>
+<pre class="code"><code>{
+  "version": 2,
+  "chain_id": 46630,
+  "vault": "0x…",
+  "depositor": "0x…",
+  "recipient": "0x…",
+  "start_nonce": 0,          // vault nonce of the first link
+  "length": 64,              // withdrawals the chain allows; the last one closes
+  "commitment": "0x…",       // first commitment, the one depositAndCommit stores
+  "encrypted_seed": {
+    "kdf": "argon2id", "m_cost": 65536, "t_cost": 3, "p_cost": 1, "kdf_salt": "0x…",
+    "cipher": "xchacha20poly1305", "nonce": "0x…", "ciphertext": "0x…"
+  },
+  "created_at": 1767225600
+}</code></pre>
+  <p>A record made with <code>--no-encrypt</code> has a plain <code>seed</code> field instead of <code>encrypted_seed</code>. When a record is opened, the derived chain is checked against <code>commitment</code>; a wrong password or a modified file is refused. Version 1 records belong to an earlier vault design and do not work with this vault.</p>
+ </section>
+
+ <!-- 6 -->
+ <section id="sdk">
+  <h2><span class="no">6</span>SDK</h2>
+  <p><code>pairlock-vault</code> exposes the record format and the protocol for integrations. It creates and opens records byte for byte like the CLI and the web app, derives commitment chains, builds calldata for every vault call, and decodes <code>status()</code> and revert errors. <b>It never signs and never sends</b>: pair it with viem, ethers, a hardware wallet or any signer. ESM, TypeScript types included, two dependencies (<code>@noble/hashes</code> and <code>@noble/ciphers</code>). Node.js 20+ or any modern browser.</p>
+<pre class="code"><code>npm i pairlock-vault</code></pre>
+
+  <h3>Open an account</h3>
+<pre class="code"><code>import { createRecord, encodeDepositAndCommit, readStatus } from "pairlock-vault";
+import { writeFile } from "node:fs/promises";
+
+const vault = "0xVAULT";
+const depositor = "0xYOU";
+const { nonce } = await readStatus({ rpcUrl, vault, depositor });
+
+const { record } = await createRecord({
+  chainId: 1,
+  vault,
+  depositor,
+  recipient: depositor,   // fixed for every withdrawal of this record
+  startNonce: nonce,
+  length: 64,             // withdrawals this record allows
+  password,               // at least 8 characters
+});
+
+// Save the record BEFORE depositing. Without it the deposit cannot be withdrawn.
+await writeFile(`${depositor.slice(2, 10).toLowerCase()}-n${nonce}.json`, JSON.stringify(record, null, 2));
+
+const data = encodeDepositAndCommit(record.commitment);
+// send { to: vault, data, value } with your signer</code></pre>
+
+  <h3>Withdraw</h3>
+<pre class="code"><code>import { parseRecord, openRecord, readStatus, planWithdraw, parseEther } from "pairlock-vault";
+
+const record = parseRecord(await readFile(path, "utf8"), { chainId: 1, vault });
+const links = await openRecord(record, password);
+const status = await readStatus({ rpcUrl, vault, depositor: record.depositor });
+
+const plan = planWithdraw(record, links, status, { amount: parseEther("0.5") });
+// or: planWithdraw(record, links, status, { close: true })
+
+// send { to: vault, data: plan.data, gas: >= plan.gasLimitMin } from record.depositor</code></pre>
+  <p><code>planWithdraw</code> refuses records that do not match the vault’s current state, so a stale or foreign record never produces a transaction.</p>
+
+  <h3>With viem</h3>
+<pre class="code"><code>import { parseAbi } from "viem";
+import { vaultAbi } from "pairlock-vault";
+
+const abi = parseAbi(vaultAbi); // for readContract / decodeEventLog
+// walletClient is your viem WalletClient
+await walletClient.sendTransaction({ to: vault, data: plan.data, gas: plan.gasLimitMin });</code></pre>
+
+  <h3 id="sdk-api">API</h3>
+  <p class="d-sub">Records</p>
+  <div class="d-table"><table>
+   <tbody>
+    <tr><th><code>createRecord({ chainId, vault, depositor, recipient?, startNonce?, length?, password, createdAt? })</code></th><td>New record with a random seed, encrypted with the password (at least 8 characters). <code>recipient</code> defaults to the depositor, <code>startNonce</code> to 0, <code>length</code> to 64. Returns <code>Promise&lt;{ record, links }&gt;</code>.</td></tr>
+    <tr><th><code>parseRecord(input, { chainId?, vault? })</code></th><td>Validates a record (JSON text or object) and optionally checks that it belongs to the chain and vault. Throws on anything else.</td></tr>
+    <tr><th><code>openRecord(record, password?)</code></th><td>Decrypts the seed and derives <code>{ salts, commits }</code>, verified against the record’s first commitment.</td></tr>
+    <tr><th><code>linkIndex(record, nonce)</code></th><td>Index of the link for a vault nonce, or <code>-1</code>.</td></tr>
+   </tbody>
+  </table></div>
+  <p class="d-sub">Withdrawals and calldata</p>
+  <div class="d-table"><table>
+   <tbody>
+    <tr><th><code>planWithdraw(record, links, status, { amount?, close? })</code></th><td>Calldata for the next withdrawal. Returns <code>{ data, link, close, amount, gasLimitMin }</code>; <code>amount</code> is the whole balance when closing. Throws if the account is not active, the nonce is outside the record, the commitment is not the record’s, or the amount is not above 0 and at most the balance.</td></tr>
+    <tr><th><code>encodeDepositAndCommit(commitment)</code></th><td>Calldata for <code>depositAndCommit</code>.</td></tr>
+    <tr><th><code>encodeDeposit(expectedCommitment)</code></th><td>Calldata for a top-up.</td></tr>
+    <tr><th><code>encodeWithdraw({ salt, recipient, amount?, next, close? })</code></th><td>Calldata for <code>withdraw</code>.</td></tr>
+    <tr><th><code>encodeClaim()</code>, <code>encodeStatus(depositor)</code></th><td>Calldata for <code>claim</code> and <code>status</code>.</td></tr>
+   </tbody>
+  </table></div>
+  <p class="d-sub">Reading and decoding</p>
+  <div class="d-table"><table>
+   <tbody>
+    <tr><th><code>readStatus({ rpcUrl, vault, depositor, fetch? })</code></th><td>Read-only <code>status()</code> over JSON-RPC (<code>eth_call</code>). Returns a <code>VaultStatus</code>: <code>{ active, balance, nonce, commitment, claimable }</code>.</td></tr>
+    <tr><th><code>decodeStatus(returnData)</code></th><td>Decodes the return data of <code>status(address)</code>.</td></tr>
+    <tr><th><code>decodeError(revertData)</code></th><td>Maps revert data to <code>{ name, message }</code>, or <code>null</code> if it is not a vault error.</td></tr>
+   </tbody>
+  </table></div>
+  <p class="d-sub">Protocol primitives and helpers</p>
+  <div class="d-table"><table>
+   <tbody>
+    <tr><th><code>commitmentOf({ chainId, vault, depositor, recipient, nonce, salt, next })</code></th><td>Same as <code>Vault.commitmentOf</code>.</td></tr>
+    <tr><th><code>saltAt(seed, index)</code></th><td><code>keccak256(abi.encode(SALT_TAG, seed, i))</code></td></tr>
+    <tr><th><code>deriveLinks({ chainId, vault, depositor, recipient, startNonce, length, seed })</code></th><td>The whole chain: <code>commits[i]</code> is the commitment at nonce <code>startNonce + i</code>, <code>commits[length]</code> is zero.</td></tr>
+    <tr><th><code>parseEther</code>, <code>formatEther</code>, <code>checksum</code>, <code>isAddress</code></th><td>Amounts and addresses (<code>isAddress</code> rejects the zero address).</td></tr>
+    <tr><th><code>toHex</code>, <code>fromHex</code>, <code>keccak</code>, <code>encode</code>, <code>selector</code></th><td>Bytes, hashing and static ABI encoding.</td></tr>
+    <tr><th><code>vaultAbi</code></th><td>Human-readable ABI for viem’s <code>parseAbi</code> or an ethers <code>Interface</code>.</td></tr>
+   </tbody>
+  </table></div>
+  <p class="d-sub">Constants</p>
+  <div class="d-table"><table>
+   <tbody>
+    <tr><th><code>RECORD_VERSION</code></th><td><code>2</code></td></tr>
+    <tr><th><code>DEFAULT_LENGTH</code>, <code>MAX_LENGTH</code></th><td><code>64</code>, <code>1024</code></td></tr>
+    <tr><th><code>WITHDRAW_MIN_GAS</code></th><td><code>300000n</code>, the lowest gas limit to sign a withdrawal with</td></tr>
+    <tr><th><code>COMMIT_TAG</code>, <code>SALT_TAG</code>, <code>ZERO32</code></th><td>The two tags as hex, and 32 zero bytes</td></tr>
+   </tbody>
+  </table></div>
+  <p>Types exported: <code>VaultRecord</code>, <code>EncryptedSeed</code>, <code>Links</code>, <code>VaultStatus</code>, <code>WithdrawPlan</code>, <code>Hex</code> and <code>Address</code>.</p>
+ </section>
+
+ <!-- 7 -->
+ <section id="contract">
+  <h2><span class="no">7</span>Contract reference</h2>
+  <p><code>contracts/src/Vault.sol</code>, Solidity 0.8.28, EVM Cancun. No owner, no admin functions, no upgrade path. <a data-cfg="contract">Read the source</a>.</p>
+  <h3>State</h3>
+<pre class="code"><code>struct Account {
+    uint128 balance;
+    uint64 nonce;        // completed withdrawals; bound into every commitment
+    bytes32 commitment;  // 0 = no active account
+}
+mapping(address =&gt; uint256) public claimable;   // ETH owed to recipients whose payout failed
+uint256 public totalLocked;                      // sum of all balances and all claimable amounts</code></pre>
+
+  <h3>Functions</h3>
+  <div class="d-table"><table>
+   <tbody>
+    <tr><th><code>depositAndCommit(bytes32 commitment) payable</code></th><td>Opens an account (or reopens a closed one) with the first commitment of a chain. Reverts with <code>ZeroValue</code>, <code>ZeroCommitment</code> or <code>AccountActive</code>. Emits <code>Deposited</code>.</td></tr>
+    <tr><th><code>deposit(bytes32 expectedCommitment) payable</code></th><td>Adds ETH to an active account. The caller names the current commitment from their own record, which prevents topping up an account that someone holding a leaked key closed and reopened with their own chain. Reverts with <code>ZeroValue</code>, <code>AccountInactive</code> or <code>CommitmentMismatch</code>. Emits <code>ToppedUp</code>.</td></tr>
+    <tr><th><code>withdraw(bytes32 salt, address recipient, uint256 amount, bytes32 nextCommitment, bool close)</code></th><td>Reveals the current salt and withdraws. <code>recipient</code> and <code>nextCommitment</code> must be the ones fixed in the current commitment (<code>0</code> for the last link). <code>amount</code> is ignored when closing. Reverts with <code>AccountInactive</code>, <code>BadSecret</code>, <code>AmountTooHigh</code>, <code>InsufficientGas</code> or <code>Reentrancy</code>. Emits <code>Withdrawn</code>, plus <code>Closed</code> and/or <code>Credited</code>.</td></tr>
+    <tr><th><code>claim()</code></th><td>Pulls ETH that could not be pushed to you during a withdrawal. Reverts with <code>NothingToClaim</code> or <code>TransferFailed</code>. Emits <code>Claimed</code>.</td></tr>
+    <tr><th><code>status(address depositor) view</code></th><td>Everything a client needs before signing, in one <code>eth_call</code>: <code>(bool active, uint256 balance, uint64 nonce, bytes32 commitment, uint256 claimableAmount)</code>. <code>claimableAmount</code> is <code>claimable[depositor]</code>.</td></tr>
+    <tr><th><code>getAccount(address depositor) view</code></th><td>Returns the raw <code>Account</code> struct.</td></tr>
+    <tr><th><code>commitmentOf(bytes32 salt, address depositor, address recipient, uint64 nonce, bytes32 next) view</code></th><td><code>keccak256(abi.encode(COMMIT_TAG, chainid, vault, depositor, recipient, nonce, salt, next))</code></td></tr>
+    <tr><th><code>claimable(address) view</code>, <code>totalLocked() view</code></th><td>Public state, see above.</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>Constants</h3>
+  <div class="d-table"><table>
+   <tbody>
+    <tr><th><code>COMMIT_TAG</code></th><td><code>keccak256("pairlock-vault.commit.v2")</code></td></tr>
+    <tr><th><code>PAYOUT_GAS</code></th><td><code>100_000</code>: gas forwarded to the recipient. Enough for a smart wallet’s <code>receive()</code>, small enough that the vault always keeps gas to credit <code>claimable</code> if the call fails.</td></tr>
+    <tr><th><code>AFTER_PAYOUT_GAS</code></th><td><code>60_000</code>: gas the vault needs after the payout call (the <code>claimable</code> write and an event), with margin.</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>Events</h3>
+<pre class="code"><code>event Deposited(address indexed depositor, uint256 amount, uint64 nonce, bytes32 commitment);
+event ToppedUp(address indexed depositor, uint256 amount);
+event Withdrawn(address indexed depositor, address indexed recipient, uint256 amount,
+                uint64 newNonce, bytes32 nextCommitment, bool paid);   // paid = false: credited to claimable
+event Closed(address indexed depositor, uint64 nonce);
+event Credited(address indexed recipient, uint256 amount);
+event Claimed(address indexed recipient, uint256 amount);</code></pre>
+
+  <h3>Errors</h3>
+  <div class="d-table"><table>
+   <tbody>
+    <tr><th><code>ZeroValue()</code></th><td>The amount must be above zero.</td></tr>
+    <tr><th><code>ZeroCommitment()</code></th><td>The commitment must not be zero.</td></tr>
+    <tr><th><code>AccountActive()</code></th><td>This depositor already has an active account.</td></tr>
+    <tr><th><code>AccountInactive()</code></th><td>This depositor has no active account.</td></tr>
+    <tr><th><code>CommitmentMismatch()</code></th><td>The account’s commitment is not the expected one (reopened with another record?).</td></tr>
+    <tr><th><code>BadSecret()</code></th><td>The arguments do not open the vault’s current commitment.</td></tr>
+    <tr><th><code>AmountTooHigh(uint256 balance)</code></th><td>The amount is more than the balance.</td></tr>
+    <tr><th><code>NothingToClaim()</code></th><td>Nothing to claim.</td></tr>
+    <tr><th><code>TransferFailed()</code></th><td>The transfer in <code>claim()</code> failed.</td></tr>
+    <tr><th><code>Reentrancy()</code></th><td>Re-entrant call (lock in transient storage, EIP-1153).</td></tr>
+    <tr><th><code>BalanceOverflow()</code></th><td>The balance would overflow <code>uint128</code>.</td></tr>
+    <tr><th><code>InsufficientGas()</code></th><td>The gas limit is too low for a withdrawal.</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3 id="gas">Gas notes</h3>
+  <ul class="plain">
+   <li>Before a payout, <code>withdraw</code> requires <code>gasleft() ≥ PAYOUT_GAS × 64 / 63 + AFTER_PAYOUT_GAS</code>, otherwise it reverts with <code>InsufficientGas</code>.</li>
+   <li>Sign withdrawals with a gas limit of <b>300,000 or more</b>. The CLI prints this limit and the SDK exports it as <code>WITHDRAW_MIN_GAS</code> / <code>plan.gasLimitMin</code>.</li>
+   <li>Simulate first with <code>eth_estimateGas</code>: a call that would revert fails there and is never broadcast. The web app signs with the estimate plus 20%, floored at 300,000 for withdrawals.</li>
+   <li>The payout call copies no return data, so a recipient returning huge data cannot make the withdrawal run out of gas.</li>
+  </ul>
+ </section>
+
+ <!-- 8 -->
+ <section id="networks">
+  <h2><span class="no">8</span>Networks</h2>
+  <p>Any EVM chain with the Cancun upgrade can run the vault. The list below comes from the site’s <code>config.js</code>. A network is live once its vault address and deploy block are filled in; the app lists live networks only.</p>
+  <p class="d-note">The deploy page uses the standard CREATE2 deployer, so the contract lands at the same address on every chain: <code class="addr" data-create2>0xC986EF25fD5aadB27ff554Ea92c1706429DB3912</code>. The first deployment, on Robinhood Chain Testnet, was made with a plain CREATE and lives at a different address (shown below).</p>
+  <div class="d-table d-nets"><table>
+   <thead><tr><th>Network</th><th>Chain ID</th><th>Status</th><th>Vault</th><th>Links</th></tr></thead>
+   <tbody id="net-rows"><tr><td colspan="5">The network list is loaded from <code>config.js</code>.</td></tr></tbody>
+  </table></div>
+ </section>
+
+ <!-- 9 -->
+ <section id="deploy">
+  <h2><span class="no">9</span>Deploying to a new chain</h2>
+  <p>Anyone can put the vault on another listed chain from their own wallet, in one transaction. <a href="../deploy/">The deploy page</a> never sees a private key.</p>
+  <ol class="d-steps">
+   <li><b>Pick the network.</b> The page checks that the RPC answers for the right chain ID, that the standard CREATE2 deployer (<code>0x4e59b44847b379578588920ca78fbf26c0b4956c</code>) exists there, and whether code is already at the vault address. If it is, the page compares it with the expected build and tells you it is already live. On testnets it links to the faucet when one is known.</li>
+   <li><b>Read the mainnet warning.</b> On a mainnet the page shows <i>This is a mainnet: real funds. The contract is not audited.</i> The Deploy button stays disabled until you tick <i>I understand and deploy anyway</i>.</li>
+   <li><b>Connect your wallet.</b> Any EIP-1193 browser wallet. The page switches it to the chain (adding the chain if needed) and shows your balance; you need the chain’s native coin for gas.</li>
+   <li><b>Deploy.</b> The transaction goes to the CREATE2 deployer with the fixed salt (<code>keccak256("pairlock-vault.v2.deploy")</code>) followed by the contract’s init code. The page estimates gas, adds 25%, asks your wallet to confirm, and waits for the receipt.</li>
+   <li><b>Verify.</b> The deployed runtime code is compared byte for byte with the build of the source commit shown on the page. If it does not match, do not use the contract.</li>
+   <li><b>Get it listed.</b> On success the page prints a line such as <code>{ key: "…", vault: "0xC986…3912", deployBlock: … }</code>. Send it to the site maintainer; once the network’s <code>vault</code> and <code>deployBlock</code> are set in <code>config.js</code>, it appears as live in the app.</li>
+  </ol>
+  <p class="d-note warn"><b>Mainnet warning.</b> Deploying on a mainnet invites real funds into a contract that has not been audited. The roadmap opens mainnets only after an independent review.</p>
+  <div class="acts d-acts"><a class="btn main lined" href="../deploy/">Open the deploy page</a></div>
+ </section>
+
+ <!-- 10 -->
+ <section id="security">
+  <h2><span class="no">10</span>Security</h2>
+  <h3>Back up the record</h3>
+  <p>The record is the one file that matters. One record covers every withdrawal of its chain, so a single offline backup is enough, and an encrypted record is safe to keep in more than one place. Every tool saves the record <b>before</b> the deposit is sent. If the record and all its backups are lost, the balance cannot be withdrawn: there is no admin and no reset, by design. Remember the password too: it is needed to open the record.</p>
+  <h3>If something leaks</h3>
+  <div class="d-table"><table>
+   <tbody>
+    <tr><th>Your wallet key</th><td>The key alone moves nothing; the salt is missing. Withdraw or close with your record to the fixed recipient. If the recipient is the same address as the leaked key, funds paid there are exposed to whoever holds that key, so a separate recipient (for example a hardware wallet) is worth choosing when you create a record. Top-ups name the current commitment, so you never add ETH to an account someone closed and reopened with their own chain.</td></tr>
+    <tr><th>Your record file</th><td>The seed is encrypted with your password (argon2id). Without your key and your password the record opens nothing.</td></tr>
+    <tr><th>A revealed salt</th><td>Harmless. It opens one link, once, and its commitment already fixed the recipient and the next link. Replaying it, in a front-run, after a failed transaction or from a public block, can only pay your own recipient.</td></tr>
+    <tr><th>Key and record together</th><td>Whoever holds both (and the password) can withdraw, but only to the recipient you chose at deposit time.</td></tr>
+   </tbody>
+  </table></div>
+  <h3>Properties of the contract</h3>
+  <ul class="plain">
+   <li><b>Bounded payouts.</b> The recipient receives 100,000 gas; a failed transfer is credited to <code>claimable</code> instead of reverting.</li>
+   <li><b>No half-completed withdrawals.</b> The vault refuses to start a payout without enough gas to finish either path.</li>
+   <li><b>Replay protection</b> across chains, vaults and account reopenings: chain ID, vault address and a persistent nonce are part of every commitment.</li>
+   <li><b>Re-entrancy lock</b> in transient storage (EIP-1153), shared by <code>withdraw</code> and <code>claim</code>.</li>
+   <li><b>Solvency invariant.</b> <code>address(vault).balance == totalLocked == Σ balances + Σ claimable</code>, checked by the invariant suite after every random sequence of actions.</li>
+  </ul>
+  <h3>Not audited</h3>
+  <p><span data-audit-short>Not audited yet</span>. The contract has unit, adversarial, fuzz and invariant tests that run in CI, and the source is public, but no third party has audited it. Use testnets and small amounts. Out of scope by design: malware that controls your machine while you enter your password, loss of the record together with all backups, and bugs in your wallet, RPC provider or browser.</p>
+  <h3>Reporting a vulnerability</h3>
+  <p>Report privately through <a href="https://github.com/pairlock-dev/PairLock-Vault/security/advisories/new" target="_blank" rel="noopener">GitHub Security Advisories</a>; do not open a public issue. Acknowledgement is targeted within 3 business days and an initial assessment within 10. See <a data-cfg="security">SECURITY.md</a> for the scope.</p>
+ </section>
+
+ <!-- 11 -->
+ <section id="faq">
+  <h2><span class="no">11</span>FAQ</h2>
+  <div class="qs d-faq">
+   <details><summary><span>What happens if I lose my record file?</span></summary><p>Without it the remaining balance cannot be withdrawn: there is no admin and no reset. Keep an offline copy of the record (or of the whole <code>.pairlock</code> folder for the CLI).</p></details>
+   <details><summary><span>Can I change the recipient?</span></summary><p>Not within a record: the recipient is part of every commitment. Close the account, then open it again with a new record that names the new recipient.</p></details>
+   <details><summary><span>What if I use up all 64 withdrawals?</span></summary><p>The last link of a record always closes the account and pays the whole balance to the recipient. Open a new record to continue. You choose the length (1 to 1,024) when you create a record.</p></details>
+   <details><summary><span>Is it safe that a secret becomes public after a withdrawal?</span></summary><p>Yes. Each secret opens one link of your chain, once, and is bound to your address, vault and chain. Anyone replaying it can only pay your own recipient.</p></details>
+   <details><summary><span>Do the CLI or the SDK send transactions or hold keys?</span></summary><p>No. Both only build records and calldata and make read-only calls. You sign and send with the wallet or signer you already use.</p></details>
+   <details><summary><span>Why did my payout go to “claimable”?</span></summary><p>The recipient’s contract rejected the ETH or needed more than 100,000 gas. The withdrawal still succeeded; the recipient calls <code>claim()</code> from its own address to collect it.</p></details>
+   <details><summary><span>Does the vault take a fee?</span></summary><p>No. The contract has no fee and no owner. You pay only the network’s gas.</p></details>
+   <details><summary><span>Is the contract audited?</span></summary><p>Not yet. Start with testnets and small amounts.</p></details>
+  </div>
+ </section>
+
+ </article>
+</div></section>
+</main>
+
+<footer><div class="wrap"><div class="side"><div class="seat"><div class="pl-seat" aria-hidden="true"><svg class="pl-eng" viewBox="0 0 820 560" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><defs><pattern id="eg4-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1"/></pattern><clipPath id="eg4-a"><circle cx="300" cy="280" r="250"/></clipPath><mask id="eg4-m"><rect width="820" height="560" fill="#fff"/><circle cx="520" cy="280" r="262" fill="#000"/></mask></defs><g mask="url(#eg4-m)"><circle cx="300" cy="280" r="160.0" stroke-width="1.76"/><circle cx="300" cy="280" r="165.5" stroke-width="0.80"/><circle cx="300" cy="280" r="171.0" stroke-width="0.80"/><circle cx="300" cy="280" r="176.5" stroke-width="0.80"/><circle cx="300" cy="280" r="182.0" stroke-width="1.76"/><circle cx="300" cy="280" r="187.5" stroke-width="0.80"/><circle cx="300" cy="280" r="193.0" stroke-width="0.80"/><circle cx="300" cy="280" r="198.5" stroke-width="0.80"/><circle cx="300" cy="280" r="204.0" stroke-width="1.76"/><circle cx="300" cy="280" r="209.5" stroke-width="0.80"/><circle cx="300" cy="280" r="215.0" stroke-width="0.80"/><circle cx="300" cy="280" r="220.5" stroke-width="0.80"/><circle cx="300" cy="280" r="226.0" stroke-width="1.76"/><circle cx="300" cy="280" r="231.5" stroke-width="0.80"/><circle cx="300" cy="280" r="237.0" stroke-width="0.80"/><circle cx="300" cy="280" r="242.5" stroke-width="0.80"/><circle cx="300" cy="280" r="248.0" stroke-width="1.76"/></g><circle cx="520" cy="280" r="160.0" stroke-width="1.76"/><circle cx="520" cy="280" r="165.5" stroke-width="0.80"/><circle cx="520" cy="280" r="171.0" stroke-width="0.80"/><circle cx="520" cy="280" r="176.5" stroke-width="0.80"/><circle cx="520" cy="280" r="182.0" stroke-width="1.76"/><circle cx="520" cy="280" r="187.5" stroke-width="0.80"/><circle cx="520" cy="280" r="193.0" stroke-width="0.80"/><circle cx="520" cy="280" r="198.5" stroke-width="0.80"/><circle cx="520" cy="280" r="204.0" stroke-width="1.76"/><circle cx="520" cy="280" r="209.5" stroke-width="0.80"/><circle cx="520" cy="280" r="215.0" stroke-width="0.80"/><circle cx="520" cy="280" r="220.5" stroke-width="0.80"/><circle cx="520" cy="280" r="226.0" stroke-width="1.76"/><circle cx="520" cy="280" r="231.5" stroke-width="0.80"/><circle cx="520" cy="280" r="237.0" stroke-width="0.80"/><circle cx="520" cy="280" r="242.5" stroke-width="0.80"/><circle cx="520" cy="280" r="248.0" stroke-width="1.76"/><circle cx="520" cy="280" r="156" fill="url(#eg4-h)" stroke="none" opacity=".55"/><g clip-path="url(#eg4-a)" opacity=".5"><circle cx="300" cy="280" r="156" fill="url(#eg4-h)" stroke="none" mask="url(#eg4-m)"/></g><line x1="0" y1="540" x2="820" y2="540" stroke-width="1"/><line x1="0" y1="548" x2="820" y2="548" stroke-width=".6"/></svg></div></div></div><div class="words">
+ <p class="motto"><span lang="la">Clavis sola <span class="nb">nihil aperit.</span></span> <span class="en">A key alone opens nothing.</span></p>
+ <div class="netplate on"><dl><div class="np-st"><dt data-np-net>Network</dt><dd><i aria-hidden="true"></i><span data-np-state>…</span></dd></div><div><dt>Block</dt><dd data-np-block>…</dd></div><div><dt>Vault</dt><dd data-np-vault>…</dd></div><div><dt>Networks live</dt><dd data-np-nets>…</dd></div></dl><a class="np-go" href="../app/">Open the app <span aria-hidden="true">→</span></a></div>
+ </div>
+ <nav aria-label="Footer">
+  <div><p class="fh">Product</p><a href="../app/"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h8v1h-8zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h4v1h-4zM0 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg>Web app</a><a data-rel="desktop"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg>Desktop</a><a data-rel="cli"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>CLI</a><a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>SDK</a><a href="../deploy/"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h12v1h-12zM0 2h3v1h-3zM4 2h4v1h-4zM9 2h3v1h-3zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h2v1h-2zM5 4h2v1h-2zM10 4h2v1h-2zM0 5h2v1h-2zM5 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM10 6h2v1h-2zM0 7h2v1h-2zM5 7h2v1h-2zM10 7h2v1h-2zM0 8h2v1h-2zM5 8h2v1h-2zM10 8h2v1h-2zM0 9h2v1h-2zM5 9h2v1h-2zM10 9h2v1h-2z"></path></svg>Deploy</a></div>
+  <div><p class="fh">Learn</p><a href="../#how"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h6v1h-6zM2 1h2v1h-2zM8 1h2v1h-2zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h2v1h-2zM8 3h2v1h-2zM0 4h12v1h-12zM0 5h12v1h-12zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h6v1h-6zM7 8h5v1h-5zM0 9h12v1h-12zM0 10h12v1h-12z"></path></svg>How it works</a><a href="#networks"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h6v1h-6zM1 1h10v1h-10zM0 2h4v1h-4zM5 2h2v1h-2zM8 2h4v1h-4zM0 3h2v1h-2zM5 3h2v1h-2zM10 3h2v1h-2zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM5 5h2v1h-2zM5 6h2v1h-2zM5 7h2v1h-2zM5 8h2v1h-2zM5 9h2v1h-2zM5 10h2v1h-2z"></path></svg>Networks</a><a href="../#road"><svg class="ic" viewBox="0 0 12 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M9 0h3v1h-3zM9 1h3v1h-3zM9 2h3v1h-3zM5 3h7v1h-7zM5 4h7v1h-7zM5 5h7v1h-7zM0 6h12v1h-12zM0 7h12v1h-12zM0 8h12v1h-12z"></path></svg>Progress</a><a href="../#faq"><svg class="ic" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 0h4v1h-4zM4 1h4v1h-4zM2 2h8v1h-8zM4 3h4v1h-4zM4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4zM4 7h4v1h-4zM2 8h8v1h-8zM2 9h8v1h-8z"></path></svg>FAQ</a></div>
+  <div><p class="fh">Read</p><a data-cfg="contract"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h8v1h-8zM0 1h1v1h-1zM7 1h2v1h-2zM0 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM7 3h4v1h-4zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h6v1h-6zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h7v1h-7zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM2 9h4v1h-4zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg>Contract</a><a href="./" aria-current="page"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>Docs</a><a data-cfg="security"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h5v1h-5zM0 1h1v4h-1zM7 0h5v1h-5zM11 1h1v4h-1zM0 6h1v4h-1zM0 10h5v1h-5zM11 6h1v4h-1zM7 10h5v1h-5zM5 3h2v1h-2zM5 5h2v1h-2zM5 7h2v1h-2z"></path></svg>Security</a></div>
+  <div><p class="fh">Code</p><a data-cfg="github"><svg class="ic" viewBox="0 0 12 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2z"></path></svg>GitHub</a><a data-cfg="gitlab"><svg class="ic" viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h12v1h-12zM0 6h12v1h-12zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z"></path></svg>GitLab</a><a data-cfg="npm"><svg class="ic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"></path></svg>npm</a><a data-cfg="x" hidden><svg class="ic" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM7 0h2v1h-2zM1 1h2v1h-2zM6 1h2v1h-2zM2 2h2v1h-2zM5 2h2v1h-2zM3 3h3v1h-3zM3 4h3v1h-3zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM7 7h2v1h-2z"></path></svg>X</a></div>
+ </nav>
+ <div class="end"><p><span class="t" data-audit>Not audited yet. Use testnets and small amounts.</span><span class="c">© <span data-year>2026</span> PairLock Vault</span> <span class="c">Engravings: Piranesi, Berain and the <i>Speculum Romanae Magnificentiae</i>, public domain via <a href="https://www.metmuseum.org/about-the-met/policies-and-documents/open-access" target="_blank" rel="noopener">The Met Open Access</a></span></p><p class="so"><a data-cfg="github" aria-label="PairLock Vault on GitHub"><svg class="ic" viewBox="0 0 12 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h2v1h-2zM10 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2z"></path></svg></a><a data-cfg="x" hidden aria-label="PairLock Vault on X"><svg class="ic" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM7 0h2v1h-2zM1 1h2v1h-2zM6 1h2v1h-2zM2 2h2v1h-2zM5 2h2v1h-2zM3 3h3v1h-3zM3 4h3v1h-3zM2 5h2v1h-2zM5 5h2v1h-2zM1 6h2v1h-2zM6 6h2v1h-2zM0 7h2v1h-2zM7 7h2v1h-2z"></path></svg></a></p></div></div></footer>
+<script src="../config.js"></script>
+<script defer src="../n/buttons.js"></script>
+<script defer src="docs.js"></script>
+</body>
+</html>

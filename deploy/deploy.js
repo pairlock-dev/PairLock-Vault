@@ -87,6 +87,10 @@ $("#deploy").addEventListener("click", async () => {
     const data = SALT + INIT_CODE.replace(/^0x/, "");
     const gas = BigInt(await rpc("eth_estimateGas", [{ from: account, to: DEPLOYER, data }]));
     const limit = gas + gas / 4n;
+    const price = BigInt(await rpc("eth_gasPrice", []));
+    const need = (limit * price * 3n) / 2n, bal = BigInt(await rpc("eth_getBalance", [account, "latest"]));
+    const sym = net.symbol || "ETH", f = (w) => (Number(w) / 1e18).toFixed(6);
+    if (bal < need) throw new Error(`Not enough ${sym} for gas on ${net.name}. The connected account ${account} has ${f(bal)} ${sym}; the deployment needs about ${f(need)} ${sym}. Send ${sym} on ${net.name} to that address, or switch your wallet to the account that holds it, then press Connect again.`);
     say("#st-deploy", "Confirm the transaction in your wallet…");
     const hash = await eth().request({ method: "eth_sendTransaction", params: [{ from: account, to: DEPLOYER, data, gas: "0x" + limit.toString(16) }] });
     say("#st-deploy", `Sent ${link("tx/" + hash, hash)}. Waiting for the receipt…`);
@@ -101,7 +105,8 @@ $("#deploy").addEventListener("click", async () => {
       ? `Verified: the on-chain code matches the build of commit <code>${SOURCE_COMMIT}</code> byte for byte.`
       : "The on-chain code does NOT match the expected build. Do not use this contract.", same ? "ok" : "bad");
   } catch (e) {
-    say("#st-deploy", e.message || String(e), "bad");
+    const m = e.message || String(e);
+    say("#st-deploy", e.code === 4001 || /denied|rejected/i.test(m) ? "The wallet did not sign. If it showed an error such as insufficient funds, check that the connected account holds gas on this network, then try again." : m, "bad");
     $("#deploy").disabled = false;
   }
 });

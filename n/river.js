@@ -11,7 +11,7 @@ const GLYPHS = [
   ["", "011111", "010001", "010001", "010001", "011111", ""],
   ["1110001", "1010001", "1010001", "1011101", "1000101", "1000101", "1000111"],
 ].map((g) => g.map((r) => r.padEnd(7, "0").slice(0, 7)).join(""));
-const TONE = ["#E6E1F5", "#DCD5F1", "#CFC6EC"].map(u32);
+const TONE = ["#F6E0E1", "#F2D4D4", "#EEC4C6"].map(u32);
 const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 const river = { tiles: [], keep: [], stops: [], rings: [], w: 0 };
 const bed = document.createElement("div");

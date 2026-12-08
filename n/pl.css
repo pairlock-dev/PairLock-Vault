@@ -1,7 +1,7 @@
 /* PairLock additions on top of kit.css + style.css */
 .logo svg circle { stroke-width: 60; }
-.logo svg circle + circle { stroke: #685AA0; }
-.pl-eng { display: block; width: 100%; height: auto; color: var(--ink, #29233F); }
+.logo svg circle + circle { stroke: #A3575C; }
+.pl-eng { display: block; width: 100%; height: auto; color: var(--ink, #402223); }
 .pl-scene { position: absolute; right: -4vw; top: 4%; width: min(62vw, 980px); opacity: .5; pointer-events: none; }
 .pl-art { padding: 6% 0; opacity: .7; }
 .pl-seat { position: absolute; inset: 12%; opacity: .35; color: #fff; }
@@ -9,5 +9,5 @@
 .seat { position: relative; }
 .trio .art { width: min(62%, 220px); }
 .trio p a, .sp-tiles a { color: inherit; }
-.trio code { font: 500 .9em var(--sub, Geist, sans-serif); background: #ECE9F4; padding: 1px 6px; }
+.trio code { font: 500 .9em var(--sub, Geist, sans-serif); background: #F4E9E9; padding: 1px 6px; }
 @media (max-width: 900px) { .pl-scene { position: static; width: 100%; order: 2; opacity: .4; } }

@@ -45,7 +45,7 @@
   if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   const c = document.createElement("canvas"), x = c.getContext("2d"), D = 4;
   c.className = "trail"; c.setAttribute("aria-hidden", "true"); document.body.append(c);
-  const COLOR = ["#D9D1F0", "#BEB2E8", "#8676C2"];
+  const COLOR = ["#F1D0D0", "#EAB0B2", "#C57378"];
   let w, h, trail = [], at = null, hot = 0, busy = false;
   const fit = () => { w = c.width = Math.ceil(innerWidth / D); h = c.height = Math.ceil(innerHeight / D); };
   fit(); addEventListener("resize", fit);

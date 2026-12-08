@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://rpc.testnet.chain.robinhood.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <title>Deploy the PairLock Vault contract</title>
+  <link rel="icon" href="../favicon.svg">
+  <style>
+    :root { color-scheme: light dark; --o: #c4550a; --line: rgba(127,127,127,.28); --muted: #6b7280; }
+    body { font: 15px/1.55 Inter, system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; }
+    h1 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 6px; }
+    p.lead { color: var(--muted); margin: 0 0 28px; }
+    ol { padding: 0; list-style: none; display: grid; gap: 12px; }
+    li { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+    li b { display: block; margin-bottom: 6px; }
+    button { font: inherit; font-weight: 650; padding: 10px 16px; border-radius: 9px; border: 0; background: var(--o); color: #fff; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    code, .mono { font-family: ui-monospace, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+    .st { margin-top: 8px; color: var(--muted); }
+    .ok { color: #15803d; } .bad { color: #b91c1c; }
+    .warn { border-left: 3px solid var(--o); padding: 10px 14px; background: rgba(246,130,31,.08); border-radius: 6px; margin-bottom: 20px; }
+    a { color: var(--o); }
+  </style>
+</head>
+<body>
+  <h1>Deploy the PairLock Vault contract</h1>
+  <p class="lead">One transaction from your own wallet on <b id="net-name"></b>. This page never sees a private key: your wallet signs the contract creation.</p>
+  <div class="warn">Testnet only. The contract is not audited. Testnet ETH has no value: get some from the <a id="faucet" target="_blank" rel="noopener">faucet</a>.</div>
+  <ol>
+    <li><b>1. Connect wallet</b><button id="connect">Connect</button><div class="st" id="st-connect"></div></li>
+    <li><b>2. Deploy</b><button id="deploy" disabled>Deploy contract</button><div class="st" id="st-deploy"></div></li>
+    <li><b>3. Verify</b><div class="st" id="st-verify">The deployed code is compared byte for byte with the build of commit <code id="commit"></code>.</div></li>
+  </ol>
+  <script type="module" src="deploy.js"></script>
+</body>
+</html>
